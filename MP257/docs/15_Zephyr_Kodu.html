@@ -197,6 +197,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8
 summary{cursor:pointer;padding:10px 14px;font:600 15px var(--sans);min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
 #files summary{font-family:var(--mono)}
 details>.codes{padding:0 8px 8px}
+.exp{margin:0 0 10px;background:var(--bg2)}.exp pre{padding:4px 14px 10px;font-size:12.5px;white-space:pre}.exp p{font-size:14.5px;margin:0 14px 12px}
 @media(max-width:900px){.player,.grid2{grid-template-columns:minmax(0,1fr)}.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.fsm{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:5.6em minmax(0,1fr)}.ladder li{grid-template-columns:minmax(0,1fr) 3em minmax(0,1fr);font-size:14px}.bars{grid-template-columns:max-content minmax(0,1fr)}.bars .v{grid-column:2;text-align:left}.mem div{grid-template-columns:minmax(0,1fr)}.obj dl,.use dl{grid-template-columns:minmax(0,1fr)}.obj dt,.use dt{margin-top:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mu);text-align:left;flex:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -215,9 +216,9 @@ details>.codes{padding:0 8px 8px}
 <div><b>0&nbsp;kayıp</b><span>5 dk, 30.024 paket, kartta</span></div>
 </div>
 <div class="map" aria-label="Kullanılan Zephyr nesneleri">
-<div><h3>Çekirdek nesneleri</h3><a href="#o-thread">thread</a><a href="#o-msgq">k_msgq</a><a href="#o-sem">k_sem</a><a href="#o-timer">k_timer</a><a href="#o-ring">ring_buf</a><a href="#o-time">zaman ve bekleme</a><a href="#o-panic">k_panic</a></div>
+<div><h3>Çekirdek nesneleri</h3><a href="#o-thread">thread</a><a href="#o-msgq">k_msgq</a><a href="#o-sem">k_sem</a><a href="#o-timer">k_timer</a><a href="#o-time">zaman ve bekleme</a><a href="#o-panic">k_panic</a></div>
 <div><h3>Sürücüler</h3><a href="#o-dt">devicetree, device</a><a href="#o-gpio">GPIO</a><a href="#o-uart">UART</a><a href="#o-ipm">IPM</a></div>
-<div><h3>Kütüphaneler</h3><a href="#o-amp">OpenAMP, libmetal</a><a href="#o-rsc">resource table</a><a href="#o-util">crc8, byteorder</a><a href="#o-heap">sistem yığını</a></div>
+<div><h3>Kütüphaneler</h3><a href="#o-ring">ring_buf</a><a href="#o-amp">OpenAMP, libmetal</a><a href="#o-rsc">resource table</a><a href="#o-util">crc8, byteorder</a><a href="#o-heap">sistem yığını</a></div>
 <div><h3>Yapılandırma</h3><a href="#o-kconfig">Kconfig</a><a href="#o-overlay">overlay</a><a href="#o-cmake">CMake</a></div>
 </div>
 </div>
@@ -231,6 +232,7 @@ details>.codes{padding:0 8px 8px}
 <p class="lede">Kodda geçen her Zephyr parçası, önce genel hâliyle: ne olduğu, kodda hangi çağrılarla kullanıldığı, uyulması gereken kural ve F746'daki FreeRTOS'ta neye karşılık geldiği. Bu projede ne iş yaptıkları bir sonraki bölümde. İki fark baştan bilinmeli: Zephyr'de <b>küçük öncelik sayısı daha önceliklidir</b> ve yığın boyu <b>bayt</b> ile verilir; FreeRTOS'ta ikisi de tersi.</p>
 
 <div class="grp"><h3>Çekirdek nesneleri</h3><span>zamanlayıcı (scheduler) ve iletişim</span></div>
+<p class="lede">FreeRTOS'ta nesne çalışırken bir <code>xQueueCreate</code>, <code>xSemaphoreCreate…</code>, <code>xTaskCreate</code> çağrısıyla yaratılır ve bir tutamaç döner. Zephyr'de her çekirdek nesnesinin iki yaratılışı var: derleme anında bir <code>K_…_DEFINE</code> makrosu ya da çalışırken bir <code>k_…_init</code> / <code>k_…_create</code> çağrısı. <b>Bu projede hepsi makroyla yaratılır</b>: <code>main()</code> başladığında nesneler hazırdır, çalışırken yaratma çağrısı, heap ve "yaratılamadı" hata yolu yoktur. Tutamaç, değişkenin kendi adresidir (<code>&amp;raw_queue</code>); başka dosya <code>extern struct k_msgq raw_queue;</code> ile görür. Kesmeden çağrılan ayrı bir <code>FromISR</code> sürümü de yoktur: aynı işlev <code>K_NO_WAIT</code> ile çağrılır.</p>
 <div class="objs">
 <article class="obj" id="o-thread">
 <div class="viz v-thr" aria-hidden="true"><span class="r0">main 0</span><span class="r1">link 5</span><span class="r2">line 6</span></div>
@@ -239,7 +241,8 @@ details>.codes{padding:0 8px 8px}
 <dl>
 <dt>Çağrılar</dt><dd><code>K_THREAD_DEFINE</code>, <code>main()</code>, <code>ARG_UNUSED</code></dd>
 <dt>Kural</dt><dd><code>K_THREAD_DEFINE(ad, yığın, işlev, p1, p2, p3, öncelik, seçenek, gecikme)</code> thread'i derleme anında yaratır; gecikme 0 ise açılışta başlar. 0 ve üstü öncelikler kesilebilir, negatifler kesilemez. <code>main()</code> çekirdeğin açtığı thread'dir, önceliği varsayılan 0. İşlev üç parametre alır; kullanılmayanlar <code>ARG_UNUSED</code> ile işaretlenir.</dd>
-<dt>FreeRTOS</dt><dd><code>xTaskCreate</code>; öncelik sırası ters, yığın word</dd>
+<dt>Yaratma</dt><dd><b>Derleme anında</b>: <code>K_THREAD_DEFINE</code> (bu projede); yığını <code>K_THREAD_STACK_DEFINE</code> ile, <code>struct k_thread</code>'i ve <code>k_tid_t</code> tipinde <code>ad</code> tutamacını kendisi tanımlar (<code>link_id</code>, <code>line_id</code>). <b>Çalışırken</b>: <code>k_thread_create(&amp;thr, yığın, boy, işlev, p1, p2, p3, öncelik, seçenek, gecikme)</code>; yığını sen verirsin (<code>K_THREAD_STACK_DEFINE</code>) ya da <code>CONFIG_DYNAMIC_THREAD</code> ile <code>k_thread_stack_alloc</code> ayırır.</dd>
+<dt>FreeRTOS</dt><dd><code>xTaskCreateStatic</code> ≈ <code>k_thread_create</code> + kendi yığının; <code>xTaskCreate</code> (heap) ≈ <code>k_thread_stack_alloc</code> + <code>k_thread_create</code>. Öncelik sırası ters, yığın word.</dd>
 </dl>
 <a class="to" href="#k-main">Projede: main, link_task, line_task →</a>
 </article>
@@ -250,8 +253,19 @@ details>.codes{padding:0 8px 8px}
 <dl>
 <dt>Çağrılar</dt><dd><code>K_MSGQ_DEFINE</code>, <code>k_msgq_put</code>, <code>k_msgq_get</code>, <code>struct k_msgq</code></dd>
 <dt>Kural</dt><dd><code>K_MSGQ_DEFINE(ad, mesaj boyu, mesaj sayısı, hizalama)</code>. Kesmeden yalnız <code>K_NO_WAIT</code> ile <code>put</code>; kuyruk doluysa hata döner, mesaj kuyruğa girmez. <code>get</code> beklerken thread uyur, işlemci boşa dönmez.</dd>
-<dt>FreeRTOS</dt><dd><code>xQueueSendFromISR</code>, <code>xQueueReceive</code></dd>
+<dt>Yaratma</dt><dd><b>Derleme anında</b>: <code>K_MSGQ_DEFINE</code> (bu projede). <b>Çalışırken</b>: <code>k_msgq_init(&amp;q, tampon, boy, sayı)</code>, tamponu sen verirsin; ya da <code>k_msgq_alloc_init(&amp;q, boy, sayı)</code>, tampon çağıran thread'in bellek havuzundan ayrılır, <code>k_msgq_cleanup</code> geri verir.</dd>
+<dt>FreeRTOS</dt><dd><code>xQueueCreateStatic</code> ≈ <code>K_MSGQ_DEFINE</code> ya da <code>k_msgq_init</code>; <code>xQueueCreate</code> ≈ <code>k_msgq_alloc_init</code>. <code>xQueueSendFromISR</code> + <code>portYIELD_FROM_ISR</code> ≈ <code>k_msgq_put(…, K_NO_WAIT)</code>: kesmeden dönüş zaten yeniden zamanlama noktasıdır. <code>xQueueReceive</code> ≈ <code>k_msgq_get</code>.</dd>
 </dl>
+<details class="exp"><summary><span><code>K_MSGQ_DEFINE</code> neye açılır</span></summary><pre><code>K_MSGQ_DEFINE(raw_queue, sizeof(RawMsg), 8, 4);   // main.c:20
+
+// Zephyr kernel.h'deki makro gövdesi, bu satır için:
+BUILD_ASSERT((sizeof(RawMsg)) &gt; 0, "q_msg_size must not be zero");
+BUILD_ASSERT((8) &gt; 0, "q_max_msgs must not be zero");
+static char __noinit __aligned(4)
+    _k_fifo_buf_raw_queue[(8) * (sizeof(RawMsg))];      // 8 mesajlık yer
+STRUCT_SECTION_ITERABLE(k_msgq, raw_queue) =            // struct k_msgq raw_queue
+    Z_MSGQ_INITIALIZER(raw_queue, _k_fifo_buf_raw_queue,
+                       (sizeof(RawMsg)), (8));</code></pre><p>İki değişken çıkar: kuyruğun tamponu ve başlangıç değerleri derleyicinin yazdığı <code>struct k_msgq</code>. Hatalı boyutlar çalışırken değil, derlerken yakalanır.</p></details>
 <a class="to" href="#k-rawq">Projede: raw_queue, piece_queue →</a>
 </article>
 <article class="obj" id="o-sem">
@@ -261,7 +275,8 @@ details>.codes{padding:0 8px 8px}
 <dl>
 <dt>Çağrılar</dt><dd><code>K_SEM_DEFINE</code>, <code>k_sem_give</code>, <code>k_sem_take</code>, <code>struct k_sem</code></dd>
 <dt>Kural</dt><dd><code>K_SEM_DEFINE(ad, başlangıç, sınır)</code>. <code>give</code> kesmeden çağrılabilir. Sınır 1 ise üst üste gelen haberler tek uyanışa toplanır; alıcı uyandığında birikmiş işin hepsini yapmalıdır.</dd>
-<dt>FreeRTOS</dt><dd>sayan semafor, <code>xSemaphoreGiveFromISR</code>; ya da task notification</dd>
+<dt>Yaratma</dt><dd><b>Derleme anında</b>: <code>K_SEM_DEFINE</code> (bu projede); başlangıç sınırdan büyükse ya da sınır 0 ise <code>BUILD_ASSERT</code> derlemeyi durdurur. <b>Çalışırken</b>: <code>k_sem_init(&amp;s, başlangıç, sınır)</code>; aynı yanlış değerlerde <code>-EINVAL</code> döner. Bellek ayırmaz.</dd>
+<dt>FreeRTOS</dt><dd><code>xSemaphoreCreateCounting</code> / <code>…Static</code> ≈ <code>k_sem_init</code>; <code>xSemaphoreGiveFromISR</code> ≈ <code>k_sem_give</code> (ayrı ISR sürümü yok). Sınırı 1 olan bu kullanımda task notification da olurdu.</dd>
 </dl>
 <a class="to" href="#k-sem">Projede: ipcc_sem →</a>
 </article>
@@ -272,20 +287,10 @@ details>.codes{padding:0 8px 8px}
 <dl>
 <dt>Çağrılar</dt><dd><code>K_TIMER_DEFINE</code>, <code>k_timer_start</code>, <code>k_timer_stop</code>, <code>K_MSEC</code>, <code>struct k_timer</code></dd>
 <dt>Kural</dt><dd><code>K_TIMER_DEFINE(ad, dolunca, durunca)</code>. <code>k_timer_start(t, süre, periyot)</code>: periyot <code>K_NO_WAIT</code> ise tek sefer. Dolunca işlevi <b>kesme bağlamında</b> çalışır: beklemez, kısa tutulur.</dd>
-<dt>FreeRTOS</dt><dd><code>xTimer</code>; ama orada işlev timer task'ında çalışır</dd>
+<dt>Yaratma</dt><dd><b>Derleme anında</b>: <code>K_TIMER_DEFINE</code> (bu projede). <b>Çalışırken</b>: <code>k_timer_init(&amp;t, dolunca, durunca)</code>. İkisi de bellek ayırmaz, sayımı başlatmaz; sayım <code>k_timer_start</code> ile başlar.</dd>
+<dt>FreeRTOS</dt><dd><code>xTimerCreate</code> ≈ <code>k_timer_init</code>, <code>xTimerStart</code> / <code>xTimerReset</code> ≈ <code>k_timer_start</code>; ama orada işlev timer task'ında çalışır, burada kesmede.</dd>
 </dl>
 <a class="to" href="#k-lease">Projede: lease_timer →</a>
-</article>
-<article class="obj" id="o-ring">
-<div class="viz v-ring" aria-hidden="true"><span>yazan</span><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="22" fill="none" stroke="#E1E4DA" stroke-width="9"/><circle class="arc" cx="29" cy="29" r="22" fill="none" stroke="#9B88FF" stroke-width="9" stroke-dasharray="50 89"/></svg><span>okuyan</span></div>
-<h3><code>ring_buf</code>: bayt halka tamponu</h3>
-<p>Belleği sabit bir bayt halkası. Yazan sona ekler, okuyan baştan alır; dolu kısım halkada döner. İçinde kilit ve bekleme yoktur, yalnız kopyalar.</p>
-<dl>
-<dt>Çağrılar</dt><dd><code>RING_BUF_DECLARE</code>, <code>ring_buf_put</code>, <code>ring_buf_get</code>, <code>ring_buf_space_get</code></dd>
-<dt>Kural</dt><dd><code>put</code> sığdığı kadarını yazar ve kaç bayt yazdığını döndürür; <code>get</code> en çok istenen kadarını okur. Kimin yazıp kimin okuduğu kullanan kodda belirlenir; beklemek gerekiyorsa ayrıca semafor gerekir.</dd>
-<dt>FreeRTOS</dt><dd><code>StreamBuffer</code>; o beklemeyi de yapar</dd>
-</dl>
-<a class="to" href="#k-ring">Projede: cmd_ring →</a>
 </article>
 <article class="obj" id="o-time">
 <div class="viz" aria-hidden="true"><span>K_NO_WAIT → hemen döner</span><span>K_FOREVER → olay gelene dek uyur</span></div>
@@ -354,8 +359,20 @@ details>.codes{padding:0 8px 8px}
 </article>
 </div>
 
-<div class="grp"><h3>Kütüphaneler</h3><span>Zephyr'e modül olarak gelenler ve yardımcılar</span></div>
+<div class="grp"><h3>Kütüphaneler</h3><span>Zephyr'e modül olarak gelenler, veri yapıları ve yardımcılar</span></div>
 <div class="objs">
+<article class="obj" id="o-ring">
+<div class="viz v-ring" aria-hidden="true"><span>yazan</span><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="22" fill="none" stroke="#E1E4DA" stroke-width="9"/><circle class="arc" cx="29" cy="29" r="22" fill="none" stroke="#9B88FF" stroke-width="9" stroke-dasharray="50 89"/></svg><span>okuyan</span></div>
+<h3><code>ring_buf</code>: bayt halka tamponu</h3>
+<p>Belleği sabit bir bayt halkası. Yazan sona ekler, okuyan baştan alır; dolu kısım halkada döner. <b>Çekirdek nesnesi değil</b>: Zephyr'in "Data Structure APIs" grubunda, yalnız başlık dosyasından ibaret bir veri yapısı (<code>zephyr/sys/ring_buffer.h</code>); adı da <code>k_</code> ile başlamaz. İçinde bekleme yoktur, yalnız kopyalar.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>RING_BUF_DECLARE</code>, <code>ring_buf_put</code>, <code>ring_buf_get</code>, <code>ring_buf_space_get</code></dd>
+<dt>Yaratma</dt><dd><b>Derleme anında</b>: <code>RING_BUF_DECLARE(ad, boy)</code> (bu projede); bir <code>static uint8_t</code> dizi ve onu gösteren <code>struct ring_buf</code> tanımlar. <b>Çalışırken</b>: <code>ring_buf_init(&amp;rb, boy, dizi)</code>.</dd>
+<dt>Kural</dt><dd><code>put</code> sığdığı kadarını yazar ve kaç bayt yazdığını döndürür; <code>get</code> en çok istenen kadarını okur. Tek yazar ve tek okur (thread ya da kesme) kilitsiz aynı anda kullanabilir; birden çok yazar ya da okur varsa kilit gerekir. Bekleme yoktur; beklemek gerekiyorsa ayrıca semafor gerekir.</dd>
+<dt>FreeRTOS</dt><dd>çekirdekte karşılığı yok: elle yazılan dizi ve iki indisli halka tampona denk gelir. <code>StreamBuffer</code> ise bekleyebilen bir çekirdek nesnesidir; Zephyr'deki karşılığı <code>k_pipe</code> (<code>K_PIPE_DEFINE</code>, <code>k_pipe_write</code>, <code>k_pipe_read</code>). Bu projede <code>k_pipe</code> kullanılmıyor.</dd>
+</dl>
+<a class="to" href="#k-ring">Projede: cmd_ring →</a>
+</article>
 <article class="obj" id="o-amp">
 <h3>OpenAMP ve libmetal</h3>
 <p>Çekirdekler arası mesajlaşma kütüphanesi. libmetal bellek bölgesini ve işletim sistemi farklarını soyutlar; OpenAMP, paylaşılan bellekte <b>virtio</b> aygıtı, iki halka liste (<b>vring</b>) ve üstünde <b>RPMsg</b> protokolünü kurar. Linux'ta aynı protokolü remoteproc ve rpmsg sürücüleri konuşur.</p>
@@ -698,7 +715,7 @@ document.addEventListener('click', e =>
 });
 
 /* ---------- projedeki kullanım ---------- */
-const TAG = { thread: ['t-th', 'thread'], msgq: ['t-obj', 'k_msgq'], sem: ['t-obj', 'k_sem'], timer: ['t-obj', 'k_timer'], ring: ['t-obj', 'ring_buf'], time: ['t-obj', 'zaman'], panic: ['t-obj', 'k_panic'], dt: ['t-drv', 'device'], gpio: ['t-drv', 'GPIO'], uart: ['t-drv', 'UART'], ipm: ['t-drv', 'IPM'], amp: ['t-lib', 'OpenAMP'], rsc: ['t-lib', 'resource table'], util: ['t-lib', 'crc8, byteorder'], heap: ['t-lib', 'heap'] };
+const TAG = { thread: ['t-th', 'thread'], msgq: ['t-obj', 'k_msgq'], sem: ['t-obj', 'k_sem'], timer: ['t-obj', 'k_timer'], ring: ['t-lib', 'ring_buf'], time: ['t-obj', 'zaman'], panic: ['t-obj', 'k_panic'], dt: ['t-drv', 'device'], gpio: ['t-drv', 'GPIO'], uart: ['t-drv', 'UART'], ipm: ['t-drv', 'IPM'], amp: ['t-lib', 'OpenAMP'], rsc: ['t-lib', 'resource table'], util: ['t-lib', 'crc8, byteorder'], heap: ['t-lib', 'heap'] };
 const USES = [
     { id: 'main', ad: 'main', o: 'thread', is: 'Telemetri döngüsü. Açılışta LED\'i ve USART6 kesmesini kurar; sonra her ham mesajı alır, sırasını denetler, TELEM paketini kurar, Linux\'a verir ve süreleri özetler.',
       dl: [['Öncelik', '0, en yüksek: telemetri hiçbir işi beklemez'], ['Yığın', 'Kconfig varsayılanı'], ['Uyuduğu yer', 'k_msgq_get(&raw_queue, K_FOREVER)'], ['Uyandıran', 'uart_isr, \'T\' çerçevesi bitince']], code: [['src/main.c', 82, 117]] },
