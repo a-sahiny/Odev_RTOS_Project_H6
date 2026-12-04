@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M33 Zephyr Kodu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  teknik anlatım: sakin, yoğun, her iddia koda ya da ölçüme bağlı
+   IDEA   kartın kendi sinyal yolu: veri sayfasındaki blok diyagram, üstünde gezen bir paket
+   PICTURE F746 → USART6 → kesme → kuyruk → thread → paylaşılan bellek → Linux; adım adım ilerleyen jeton ve yanında kod
+   COLOUR mürekkep #0B0F1A bant, kâğıt zemin; lime yukarı veri, camgöbeği aşağı komut, macenta kayıp, amber zaman, mor Zephyr
+   TYPE   IBM Plex Sans + JetBrains Mono (proje belgeleriyle aynı)
+   LAYOUT başlık üstte, diyagram tam genişlik, altında adım metni ile kod yan yana; telefonda diyagram yana kayar, metin ve kod alt alta */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAFAF7,#0E1320);--bg2:light-dark(#F0F1EA,#131B2C);--card:light-dark(#fff,#151D2E);--line:light-dark(#DFE2D8,#2A3650);
+--ink:light-dark(#14171F,#EEF2F8);--mu:light-dark(#565E6E,#A6B1C4);
+--up:light-dark(#3D6900,#A8D84A);--down:light-dark(#006B7A,#22E4FF);--bad:light-dark(#B0003A,#FF5C7A);--time:light-dark(#7E5200,#FFC21A);--zep:light-dark(#4B2FD1,#9B88FF);
+--upbg:light-dark(#EAF4D6,#1E2A12);--downbg:light-dark(#DDF4F7,#0E2A31);--zepbg:light-dark(#EEEAFE,#1C1838);--badbg:light-dark(#FDE6EC,#3A1420);
+--code:#070A12;--codet:#E6EDF3;
+--sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.hero{color-scheme:dark;background:#0B0F1A;color:var(--ink)}
+.alt{background:var(--bg2)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--mu);max-width:72ch}
+.lede b{color:var(--ink)}
+code,.m{font-family:var(--mono);font-size:.9em}
+code{overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+a{color:var(--down)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px 28px;margin:22px 0 26px;border-top:1px solid var(--line);padding-top:14px}
+.figs b{display:block;font:700 clamp(24px,3vw,32px)/1.1 var(--sans)}
+.figs span{font-size:14px;color:var(--mu)}
+.scroll{overflow-x:auto}
+nav.toc{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav.toc a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;background:var(--bg2)}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--zepbg);color:var(--zep)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+/* diyagram */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mu)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--zep);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dwrap{overflow-x:auto;border-radius:16px;background:#0F1626;border:1px solid var(--line);padding:14px}
+.dia{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(58px,auto));gap:10px 16px;min-width:900px}
+.zone{border-radius:12px;z-index:0}
+.zh{font:600 13px var(--sans);color:var(--mu);align-self:end;z-index:1;padding:0 4px}
+.st{position:relative;z-index:2;border-radius:10px;padding:8px 10px;background:#17203A;border:1px solid #2A3650;display:flex;flex-direction:column;justify-content:center;transition:background .3s,border-color .3s,opacity .3s,transform .3s}
+.st b{font:600 13px var(--mono);color:#EEF2F8;overflow-wrap:anywhere}
+.st small{font-size:12.5px;color:#A6B1C4;line-height:1.35}
+.st.dim{opacity:.38}
+.st.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 22%,#17203A);transform:scale(1.03)}
+.st.on small{color:#EEF2F8}
+.wire{background:repeating-linear-gradient(90deg,#17203A 0 8px,#1B2644 8px 16px)}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.tok{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 5px color-mix(in srgb,var(--rc) 30%,transparent);z-index:3;pointer-events:none}
+.player{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;margin-top:16px}
+.stepbox{background:#131B2C;border:1px solid #26324A;border-radius:14px;padding:18px}
+.stepn{font:600 14px var(--sans);color:var(--rc)}
+.stepbox h3{font-size:21px;margin:6px 0 8px;line-height:1.2}
+.stepbox p{color:#D5DCE8}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2A3650}
+.dots i.on{background:var(--rc)}
+/* kod */
+.code{background:var(--code);color:var(--codet);border-radius:12px;border:1px solid #1D2638;overflow:hidden}
+.codeh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid #1D2638;font:600 13px var(--mono);color:#A6B1C4}
+.codeh button{min-height:34px;font-size:13px;padding:0 12px;background:#131B2C;color:#E6EDF3;border-color:#2A3650}
+pre{margin:0;padding:12px 0;overflow-x:auto;font:13px/1.55 var(--mono);tab-size:4}
+pre .r{display:block;padding:0 14px 0 0;white-space:pre}
+pre .n{display:inline-block;width:3.6em;padding-right:1em;text-align:right;color:#4E5B75;user-select:none}
+.cm{color:#7F8EA8;font-style:italic}.kw{color:#C792EA}.st2{color:#C3E88D}.nu{color:#F78C6C}.pp{color:#89DDFF}.mc{color:#FFCB6B}.fn{color:#82AAFF}
+/* genel */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mu);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font:600 12.5px var(--sans);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-isr{background:var(--badbg);color:var(--bad)}.t-th{background:var(--zepbg);color:var(--zep)}.t-pure{background:var(--upbg);color:var(--up)}.t-cfg{background:var(--downbg);color:var(--down)}
+.note{border-left:4px solid var(--time);background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.note.bad{border-color:var(--bad)}
+/* öncelik şeridi */
+.lanes{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;align-items:center}
+.lanes .lb{font:600 14px var(--mono);white-space:nowrap}
+.lanes .lb small{display:block;font:400 12.5px var(--sans);color:var(--mu)}
+.lane{position:relative;height:38px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:5px;font:600 12.5px var(--sans);color:#0B0F1A;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.ph{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);z-index:2}
+.lanewrap{position:relative}
+/* çerçeve makinesi */
+.fsm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.fsm div{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:var(--card);transition:all .25s}
+.fsm div b{display:block;font:600 13px var(--mono);overflow-wrap:anywhere}
+.fsm div small{font-size:13px;color:var(--mu)}
+.fsm div.on{border-color:var(--zep);background:var(--zepbg);transform:translateY(-3px)}
+.tape{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.by{font:600 13px var(--mono);min-width:2.6em;text-align:center;padding:6px 4px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);line-height:1.15}
+.by small{display:block;font:400 11px var(--sans);color:var(--mu)}
+.by.done{opacity:.45}.by.cur{background:var(--zep);color:#fff;border-color:var(--zep);opacity:1}.by.cur small{color:#fff}
+.by.gap{background:var(--badbg);color:var(--bad)}
+.cnts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+.cnts b{font:700 20px var(--mono)}
+.log{font:13px/1.5 var(--mono);background:var(--code);color:var(--codet);border-radius:10px;padding:10px 12px;min-height:9.5em;white-space:pre-wrap}
+select{font:15px var(--sans);min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+/* paket */
+.pkt{display:grid;grid-template-columns:repeat(35,minmax(0,1fr));gap:3px;margin:12px 0}
+.pb{font:600 11px var(--mono);text-align:center;padding:8px 0;border-radius:4px;color:#0B0F1A;transition:opacity .2s,transform .2s}
+.pb.off{opacity:.12;transform:translateY(6px)}
+@media(max-width:760px){.pkt{grid-template-columns:repeat(12,minmax(0,1fr))}.pb{font-size:12px}}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 18px;font-size:15px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* süre çubukları */
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 12px;align-items:center}
+.bar{height:22px;border-radius:5px;background:var(--time);min-width:3px}
+.bars .v{font:600 15px var(--mono);white-space:nowrap;text-align:right}
+/* kira */
+.lease{height:26px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lease i{display:block;height:100%;background:var(--up);width:0}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:var(--bad)}
+.lamp.on{background:var(--up)}
+/* sıra */
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ladder li{display:grid;grid-template-columns:minmax(0,1fr) 5em minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);transition:all .3s;opacity:.55}
+.ladder li.on{opacity:1;border-color:var(--zep);background:var(--zepbg)}
+.ladder li.seen{opacity:1}
+.ladder .ar{font:700 15px var(--mono);text-align:center;color:var(--zep)}
+.ladder .r2{text-align:right}
+.mem{display:grid;gap:8px}
+.mem div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.mem span{display:block;height:30px;border-radius:6px;padding:0 8px;font:600 12.5px/30px var(--mono);color:#0B0F1A;white-space:nowrap;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.chip{font:600 13px var(--mono);padding:6px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);white-space:pre}
+.chip.lost{border-style:dashed;color:var(--bad);border-color:var(--bad)}
+.ok{color:var(--up);font-weight:700}.no{color:var(--bad);font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+summary{cursor:pointer;padding:12px 16px;font:600 15px var(--mono);min-height:44px;overflow-wrap:anywhere}
+details .code{border-radius:0 0 12px 12px}
+@media(max-width:900px){.player,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fsm{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:5.6em minmax(0,1fr)}.ladder li{grid-template-columns:minmax(0,1fr) 3em minmax(0,1fr);font-size:14px}.bars{grid-template-columns:max-content minmax(0,1fr)}.bars .v{grid-column:2;text-align:left}.mem div{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mu);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero" id="yolculuk">
+<div class="in">
+<h1>M33'teki Zephyr: F746 ile Linux arasındaki köprü</h1>
+<p class="lede">STM32MP257'nin <b>Cortex-M33</b> çekirdeğinde Zephyr 4.5.0 ile çalışan küçük bir uygulama. F746'dan USART6 ile gelen <b>23 baytlık ham IMU mesajını</b> 35 baytlık <b>TELEM paketine</b> çevirir ve RPMsg ile aynı çipteki <b>Linux'a (Cortex-A35)</b> verir. Ters yönde Linux'un komutlarını F746'ya taşır. Hiçbir yerde yoklama ya da gecikme döngüsü yok: her şey kesme, kuyruk, semafor ve zamanlayıcıyla yürür.</p>
+<div class="figs">
+<div><b>3&nbsp;thread</b><span>main 0, link 5, line 6</span></div>
+<div><b>4&nbsp;kesme kaynağı</b><span>USART6 RX ve TX, IPCC, k_timer</span></div>
+<div><b>586&nbsp;µs</b><span>T1 → T5 ortalaması, kartta</span></div>
+<div><b>0&nbsp;kayıp</b><span>5 dk, 30.024 paket, kartta</span></div>
+</div>
+<div class="tabs" role="group" aria-label="Yol seç">
+<button data-r="up" aria-pressed="true">Telemetri, yukarı</button>
+<button data-r="line" aria-pressed="false">Satır, yukarı</button>
+<button data-r="down" aria-pressed="false">Komut, aşağı</button>
+<button data-r="lease" aria-pressed="false">Kira süresi</button>
+</div>
+<div class="dwrap"><div class="dia" id="dia"></div></div>
+<div class="player">
+<div class="stepbox">
+<div class="stepn" id="stepn"></div>
+<h3 id="stept"></h3>
+<p id="stepx"></p>
+<div class="ctl">
+<button id="prev" aria-label="Önceki adım">◀ Önceki</button>
+<button id="play">Durdur</button>
+<button id="next" aria-label="Sonraki adım">Sonraki ▶</button>
+</div>
+<div class="dots" id="dots"></div>
+</div>
+<div class="code" id="stepcode"></div>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Bölümler">
+<a href="#yolculuk">Yolculuk</a><a href="#dosyalar">Dosyalar</a><a href="#sozluk">Zephyr sözlüğü</a><a href="#threadler">Thread'ler</a><a href="#cerceve">Çerçeve</a><a href="#paket">Paket</a><a href="#sureler">Süreler</a><a href="#kanal">Linux kanalı</a><a href="#kira">Kira süresi</a><a href="#asagi">Aşağı yön</a><a href="#satirlar">Satırlar</a><a href="#sayaclar">Sayaçlar</a><a href="#ayarlar">Ayarlar</a><a href="#testler">Testler</a><a href="#kaynak">Kaynak</a>
+</nav>
+
+<section class="band" id="dosyalar"><div class="in">
+<h2>Sekiz kaynak dosya, her birinin tek işi var</h2>
+<p class="lede">Kod <code>MP257/zephyr</code> altında. Kesmelerin giriş noktaları tek dosyada (<code>app_isr.c</code>), donanıma dokunmayan hesaplar (<code>frame.c</code>, <code>packet.c</code>) ayrı dosyada; bu ikisi PC'de birim testiyle de derlenir.</p>
+<div class="scroll"><table class="stack" id="ftab"><thead><tr><th>Dosya</th><th class="num">Satır</th><th>Kim çalıştırır</th><th>Ne yapar</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="sozluk"><div class="in">
+<h2>F746'daki FreeRTOS'u bilen için Zephyr sözlüğü</h2>
+<p class="lede">Aynı fikirler, farklı adlar. İki önemli fark var: Zephyr'de <b>küçük öncelik sayısı daha önceliklidir</b> (FreeRTOS'un tersi) ve yığın boyu <b>bayt</b> ile verilir (FreeRTOS'ta word). Nesnelerin çoğu derleme anında, makroyla yaratılır; çalışırken bellek ayrılmaz.</p>
+<div class="scroll"><table class="stack" id="dict"><thead><tr><th>Zephyr</th><th>Bu projede</th><th>FreeRTOS'taki karşılığı</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="threadler"><div class="in">
+<h2>Üç thread; kimin çalışacağını öncelik belirler</h2>
+<div class="grid2">
+<div>
+<p>Her thread'in döngüsünde tek bir bekleme noktası var ve hepsi <b>olay gelene kadar uyur</b> (<code>K_FOREVER</code>). Telemetri en önemli iş olduğu için <code>main</code> en yüksek öncelikte (0). Linux kanalı (5) ikinci, satır birleştirme (6) en son: satır geç kalırsa sorun yok, telemetri geç kalmamalı.</p>
+<p>Kesmeler hiç beklemez (<code>K_NO_WAIT</code>), veriyi kopyalayıp kuyruğa koyar, kuyruk doluysa kaybı sayar. Ağır iş (paket kurma, CRC, Linux'a verme) thread'lerde yapılır; yalnız USART6 çerçevesinin CRC'si son baytta kesmede denetlenir.</p>
+</div>
+<div class="scroll"><table class="stack" id="ttab"><thead><tr><th>Thread</th><th class="num">Öncelik</th><th class="num">Yığın</th><th>Uyuduğu yer</th><th>Uyandıran</th></tr></thead><tbody></tbody></table></div>
+</div>
+<h3 style="margin-top:22px">Kim, ne zaman çalışır</h3>
+<p style="color:var(--mu);font-size:14px">Sıra doğru, süreler ölçekli değil. Yukarıdaki şerit üsttekinin kesebildiğini gösterir.</p>
+<div class="lanewrap"><div class="lanes" id="lanes"></div></div>
+<p style="margin-top:14px">line_task (6) bir satır birleştirirken baytlar gelir; her kesme onu kısa süre durdurur. Çerçevenin son baytında kesme mesajı <code>raw_queue</code>'ya koyar, <code>main</code> (0) hemen uyanır ve line_task'ı keser. Linux'un zili çalınca <code>ipcc_isr</code> semaforu verir ve <code>link_task</code> (5) yine line_task'ın önüne geçer. İş kalmayınca çekirdek boşta bekler.</p>
+</div></section>
+
+<section class="band alt" id="cerceve"><div class="in">
+<h2>Çerçeve çözücü beş durumlu bir makine</h2>
+<div class="grid2">
+<div>
+<p><code>frame_add</code> her baytı bir kez görür ve üç sonuçtan birini verir: sürüyor, tam çerçeve, bozuk. F746'dan gelen çerçeve <code>A5</code>, tür (<code>'T'</code> ya da <code>'D'</code>), uzunluk (1–32), veri ve CRC-8'den oluşur. CRC tutmazsa çerçeve atılır; o bayt <code>A5</code> ise yeni çerçevenin başı sayılır, yani tek bozuk bayt bir sonraki çerçeveyi kaçırtmaz.</p>
+<p>Kesmedeki <code>add_byte</code> bir kural ekler: çerçevenin ortasında 2 ms'den uzun sessizlik olursa yarım çerçeve atılır ve <code>bad_len</code> artar. Sağlam bir çerçevenin baytları arka arkaya gelir; 2 ms bir bayt süresinin yaklaşık 90 katı.</p>
+<div class="ctl"><select id="preset" aria-label="Örnek bayt dizisi"></select><button id="fstep">Bir bayt</button><button id="fplay">Oynat</button><button id="freset">Baştan</button></div>
+</div>
+<div>
+<div class="fsm" id="fsm"></div>
+<div class="tape" id="tape"></div>
+<div class="cnts"><span>tam çerçeve <b id="cOk">0</b></span><span>bad_len <b id="cBad">0</b></span><span>atlanan bayt <b id="cSkip">0</b></span></div>
+<div class="log" id="flog" aria-live="polite"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="paket"><div class="in">
+<h2>35 baytlık TELEM paketi: ham mesaj olduğu gibi içinde</h2>
+<p class="lede"><code>packet_build</code> 9 baytlık başlığı yazar, 23 ham baytı hiç değiştirmeden kopyalar, önceki paketin M33 süresini ekler ve ilk 34 baytın CRC-8'ini sona koyar. Tür baytı Host'taki TELEM türüdür (0x30); Host paketi bu başlıktan tanır.</p>
+<div class="pkt" id="pkt" aria-label="35 baytlık örnek paket"></div>
+<div class="ctl" style="margin:0 0 14px"><button id="pbuild">Paketi yeniden kur</button></div>
+<div class="leg" id="pleg"></div>
+<p style="margin-top:14px;color:var(--mu);font-size:14px">Değerler örnektir; başlık, SEQ ve CRC sayfadaki <code>packet_build</code> kopyasıyla hesaplandı.</p>
+<div class="note"><b>Bir paket kendi süresini taşıyamaz.</b> T5, paket Linux'a verildikten sonra ölçülür; o an paket artık M33'te değildir. Bu yüzden her paket <b>bir öncekinin</b> T5 − T1 süresini taşır, F746'nın <code>prev_us</code>'u gibi. Önceki paket gönderilmediyse alan 0'dır.</div>
+</div></section>
+
+<section class="band alt" id="sureler"><div class="in">
+<h2>Sürenin neredeyse tamamı kablo</h2>
+<div class="grid2">
+<div>
+<p>main thread beş zaman damgası alır; hepsi <code>k_cycle_get_32</code> donanım sayacından. Özetler (<code>Stat</code>: en az, en çok, toplam, sayı) T5'ten <b>sonra</b> güncellenir, böylece ölçüm kendi süresini ölçülen aralıklara eklemez. Linux, ELF'teki adreslerden <code>/dev/mem</code> ile okur (<code>MP257/tools</code>).</p>
+<p>T2 − T1, çerçevenin ilk baytından son baytına geçen süre: 27 baytlık çerçevede 26 bayt süresi, yani 26 × 21,7 µs ≈ 564 µs. Ölçülen 562,7 µs bunun ta kendisi; M33'ün kendi işi 25 µs'nin altında.</p>
+<div class="note">Program önce DDR'den çalışıyordu ve thread uyanması (T3 − T2) <b>126,5 µs</b> sürüyordu. Kod ve veri M33'ün yanındaki SRAM2'ye taşınınca <b>3,0 µs</b>'ye indi. Çerçeveli hatta bu aralık 9,3 µs: T2 damgası CRC denetiminden ve kuyruğa koymadan önce alınıyor, ikisi de bu aralığa düşüyor.</div>
+</div>
+<div class="card">
+<h3>Ortalama süreler, kart, 25.11.2026</h3>
+<div class="bars" id="bars"></div>
+<h3 style="margin-top:18px">Thread uyanması, T3 − T2</h3>
+<div class="bars" id="bars2"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="kanal"><div class="in">
+<h2>Linux kanalı bir kez kurulur, hiçbir adımda yoklama yok</h2>
+<div class="grid2">
+<div>
+<p><code>link_task</code> açılışta OpenAMP kütüphanesini hazırlar, Linux'un virtio sürücüsünü hazır demesini <b>semaforda uyuyarak</b> bekler, iki vring'i bağlar ve <code>rpmsg-raw</code> adlı uç noktayı açar. Linux bu adı görünce <code>/dev/rpmsg0</code>'ı oluşturur. Sonra döngüde yalnız Linux'un zilini bekler.</p>
+<p>Uyumadan önce durum bir kez okunur: Linux'un haberi IPCC kesmesi açılmadan gelmiş olabilir, o zaman semafor hiç verilmez ve thread sonsuza kadar uyurdu. Herhangi bir adım hata verirse <code>link_stop</code> nedeni <code>link_error</code>'a yazar; telemetri thread'i bundan etkilenmez.</p>
+<div class="note">Zephyr'in hazır RPMsg örneği kopyalanmadı: 1 ms'lik yoklama, 15 s'lik yeniden deneme ve dolu kanalda boş dönen bir döngü içeriyordu. Yerine semafor, <code>rpmsg_trysend</code> ve bir kez bakma geldi.</div>
+<div class="ctl"><button id="lplay">Baştan oynat</button></div>
+</div>
+<div>
+<ol class="ladder" id="ladder"></ol>
+<div class="code" id="lcode" style="margin-top:12px"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="kira"><div class="in">
+<h2>Linux susarsa M33 en geç 3 saniyede durur</h2>
+<div class="grid2">
+<div>
+<p>Linux'taki <code>telem_udp</code> saniyede bir <code>'1'</code> yollar. Her <code>'1'</code> 3 saniyelik <code>lease_timer</code>'ı baştan başlatır, <code>link_on</code>'u açar ve F746'ya "Linux var" mesajı gönderir. <code>'0'</code> hepsini hemen kapatır. Program çökerse <code>'1'</code> kesilir: süre dolunca <code>lease_isr</code> göndermeyi kapatır, paketler Linux çekirdeğinde birikmez. F746 da 2,5 s canlılık mesajı görmezse PC'ye doğrudan yollamaya döner.</p>
+<p>Kartta <code>kill -9</code> sonrası gönderme 2,01 s'de durdu: son <code>'1'</code> ölümden önce gelmişti.</p>
+<div class="ctl"><button id="kstart">telem_udp başlat</button><button id="kzero">Düzgün kapat ('0')</button><button id="kkill">Çöktü (kill -9)</button></div>
+</div>
+<div class="card">
+<p style="margin-bottom:6px"><span class="lamp" id="klamp"></span><b id="kon">link_on = 0</b></p>
+<div class="lease" aria-label="Kira süresi"><i id="kbar"></i></div>
+<p style="font-size:14px;color:var(--mu);margin-top:4px" id="kleft">kalan süre 0,00 s</p>
+<p><b>F746:</b> <span id="kf746"></span></p>
+<div class="cnts" style="margin-bottom:10px"><span>link_sent <b id="ksent">0</b></span><span>link_skipped <b id="kskip">0</b></span><span>link_expired <b id="kexp">0</b></span></div>
+<div class="log" id="klog" style="min-height:7.8em"></div>
+<p style="font-size:13px;color:var(--mu);margin-top:6px">Benzetim gerçek zamanlı, 100 Hz paket akışıyla; sayılar örnektir.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="asagi"><div class="in">
+<h2>Aşağı yön: komutlar thread'den sıraya, kesmeden hatta</h2>
+<div class="grid2">
+<div>
+<p><code>on_message</code> link thread'inde çalışır ve hiç beklemez. <code>'C'</code> ile başlayan mesajın baytları 8 KB'lik <code>cmd_ring</code>'e konur (hatta 0,2 s'lik veri); sığmazsa mesajın <b>tamamı</b> atılır, <code>f746_tx_drops</code> artar ve bir sonraki çerçevenin sıra numarası bir atlar: F746 eksiği sıradan anlar.</p>
+<p>USART6'nın TX kesmesi her FIFO boşaldığında sıradaki mesajı kurar. Durum mesajı her zaman önce gider; iki durum isteği üst üste gelirse sonuncusu geçerlidir. Yollanacak bir şey kalmayınca kesme kendini kapatır, yeni iş gelince <code>uart_irq_tx_enable</code> açar.</p>
+</div>
+<div>
+<h3>Canlılık mesajı, 4 bayt</h3>
+<div class="chips"><span class="chip">A5</span><span class="chip">4C 'L'</span><span class="chip">01</span><span class="chip">FE</span><span style="color:var(--mu);font-size:14px">son bayt durumun tersi: bozuk mesaj tanınmaz</span></div>
+<h3 style="margin-top:14px">Komut çerçevesi, en çok 36 bayt</h3>
+<div class="chips"><span class="chip">A5</span><span class="chip">43 'C'</span><span class="chip">1+n</span><span class="chip">sıra (7 bit)</span><span class="chip">n ≤ 31 bayt</span><span class="chip">CRC-8</span></div>
+<p style="font-size:14px;color:var(--mu)">CRC, <code>A5</code> hariç türden son veri baytına kadar hesaplanır; F746'dan gelen çerçevelerde de aynı.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="satirlar"><div class="in">
+<h2>Satırlar parça parça gelir, eksik olan bütün atılır</h2>
+<div class="grid2">
+<div>
+<p>F746'nın cevapları ve raporları satır satırdır, en uzunu 529 karakter. Hatta telemetriyi bekletmemek için 15 karakterlik parçalara bölünür; her parçanın ilk baytı 7 bitlik sıra numarasıdır, satırın ilk parçasında <code>0x80</code> biti de açıktır.</p>
+<p><code>line_add</code> sırası tutmayan parçada satırı atar ve <code>lost</code>'u artırır; bir sonraki <code>0x80</code>'li parça temiz bir başlangıçtır. Biten satır <code>link_send_line</code> ile en çok 480 baytlık RPMsg mesajlarına bölünür: <code>'L'</code>, bayrak (1 ilk, 2 son), 16 bit sıra, veri.</p>
+</div>
+<div class="card" id="pieces"></div>
+</div>
+</div></section>
+
+<section class="band" id="sayaclar"><div class="in">
+<h2>Her kaybın bir sayacı var</h2>
+<p class="lede">Hiçbir hata sessizce yutulmaz. Kesme ya da thread bir şeyi bırakmak zorunda kalınca o yere ait sayacı artırır. Çoğu <code>volatile</code> global; Linux kartta <code>/dev/mem</code> ile okur.</p>
+<div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Sayaç</th><th>Nerede artar</th><th>Ne demek</th></tr></thead><tbody></tbody></table></div>
+<div class="note bad"><b>Dikkat edilecek bir nokta.</b> <code>link_sent</code>, <code>link_skipped</code> ve <code>link_drops</code> iki thread'den artırılır: <code>main</code> (0) ve <code>line_task</code> (6). <code>++</code> oku-ekle-yaz demektir; main tam o arada line_task'ı keserse bir artış kaybolabilir. Kartta görülmedi, olasılığı çok düşük; ama bu üç sayaçta tek yazar kuralı yok.</div>
+</div></section>
+
+<section class="band alt" id="ayarlar"><div class="in">
+<h2>Ayarlar: SRAM2'de çalışan program, 1 MB paylaşılan bellek</h2>
+<div class="grid2">
+<div>
+<h3>prj.conf: neyin derleneceği</h3>
+<div class="scroll"><table class="stack" id="kconf"><thead><tr><th>Ayar</th><th>Neden</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div>
+<h3>Overlay: kart tanımının üstüne yazılanlar</h3>
+<p>USART6 460800 baud ve 64 baytlık FIFO ile açılır, kullanılmayan konsol UART'ı (UART5) kapatılır. Program DDR yerine M33'ün iç belleği SRAM2'ye yerleşir; Linux ile paylaşılan alan DDR'de 1 MB.</p>
+<div class="mem" id="mem"></div>
+<p style="font-size:14px;color:var(--mu);margin-top:10px">Son derleme raporu (Rapor notları): kod 33.860 B, %52; veri 20.940 B, %32.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="testler"><div class="in">
+<h2>Testler ve sınırlar</h2>
+<div class="scroll"><table class="stack" id="tests"><thead><tr><th>Test</th><th>Yöntem</th><th>Neyi sınar</th><th>Sonuç</th></tr></thead><tbody></tbody></table></div>
+<div class="note">Model ve PC testi kartın yerine geçmez. Kartta ölçülen en büyük değer garanti değildir: 5 dakikalık komut yükünde DRDY'den Linux'a verilişe kadar en çok 2026 µs görüldü; bu, 2000 µs'lik iç sınırı aştı (hedef 10 ms).</div>
+</div></section>
+
+<section class="band alt" id="kaynak"><div class="in">
+<h2>Kaynak kodun tamamı</h2>
+<p class="lede">Sayfadaki bütün kod parçaları bu dosyalardan satır numarasıyla alınır; aşağıdakiler <code>MP257/zephyr</code> altındakilerin birebir kopyası.</p>
+<div id="files"></div>
+</div></section>
+
+<script type="application/json" id="src">{"CMakeLists.txt": "# MP257 Cortex-M33 Zephyr uygulamasının derleme tanımı.\n\n# Zephyr 4.5.0'ın istediği en düşük CMake sürümü\ncmake_minimum_required(VERSION 3.28)\n\n# project()'ten önce gelmeli: kartı ve derleyiciyi bu satır ayarlar, app hedefini de oluşturur\nfind_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})\n\nproject(mp257_m33 LANGUAGES C)\n\n# Derlenecek kaynaklar tek tek listelenir\ntarget_sources(app PRIVATE src/main.c src/app_isr.c src/packet.c src/ipcc.c src/rpmsg_link.c src/f746_tx.c src/frame.c src/line_task.c)\n\n# RPMsg kütüphanesinin başlıkları\ntarget_include_directories(app PRIVATE ${LIBMETAL_INCLUDE_DIR} ${OPENAMP_INCLUDE_DIR})\n", "prj.conf": "# M6: F746 ham telemetrisi, LD9, TELEM paketi ve Linux'a RPMsg kanalı.\n\n# LD9 (PH6) bir GPIO pini\nCONFIG_GPIO=y\n\n# USART6 sürücüsü; baytlar kesmeyle gelir ve gider\nCONFIG_SERIAL=y\nCONFIG_UART_INTERRUPT_DRIVEN=y\n\n# Yazı çıktısı yok\nCONFIG_CONSOLE=n\nCONFIG_UART_CONSOLE=n\n\n# TELEM paketinin CRC8'i\nCONFIG_CRC=y\n\n# IPCC posta kutusu: Linux ile karşılıklı kesme\nCONFIG_IPM=y\n\n# RPMsg kütüphanesi; kanalı Linux yönetir\nCONFIG_OPENAMP=y\nCONFIG_OPENAMP_MASTER=n\n\n# Linux kanalı bu tablodan öğrenir; yön başına 8 tampon (100 Hz'de 80 ms)\nCONFIG_OPENAMP_RSC_TABLE=y\nCONFIG_OPENAMP_RSC_TABLE_NUM_RPMSG_BUFF=8\n\n# RPMsg kütüphanesinin açılışta ayırdığı bellek, bayt\nCONFIG_HEAP_MEM_POOL_SIZE=2048\n", "boards/stm32mp257f_dk_stm32mp257fxx_m33.overlay": "/* STM32MP257F-DK M33: kart tanımının üstüne yazılan ayarlar. */\n\n/* F746 ham telemetri hattı: PF13 TX, PF14 RX */\n&usart6 {\n    current-speed = <460800>;\n    fifo-enable;                        /* 64 bayt: kesme gecikse de bayt taşmaz */\n};\n\n/* Kart tanımında konsol için açık; kullanılmıyor */\n&uart5 {\n    status = \"disabled\";\n};\n\n/* Program DDR yerine M33'ün iç belleği SRAM2'de: 64 KB kod, 64 KB veri */\n/ {\n    chosen {\n        zephyr,flash = &sram2_code;\n        zephyr,sram = &sram2_data;\n    };\n\n    sram2_code: memory@a060000 {\n        compatible = \"zephyr,memory-region\", \"mmio-sram\";\n        reg = <0x0a060000 DT_SIZE_K(64)>;\n        zephyr,memory-region = \"SRAM2_CODE\";\n    };\n\n    sram2_data: memory@a070000 {\n        compatible = \"zephyr,memory-region\", \"mmio-sram\";\n        reg = <0x0a070000 DT_SIZE_K(64)>;\n        zephyr,memory-region = \"SRAM2_DATA\";\n    };\n};\n\n/* Linux ile paylaşılan bellek: Linux'un ipc-shmem, vring ve tampon alanları, toplam 1 MB */\n/ {\n    chosen {\n        zephyr,ipc_shm = &ipc_shmem;\n        zephyr,ipc = &mailbox;\n    };\n\n    ipc_shmem: memory@81200000 {\n        compatible = \"mmio-sram\";\n        reg = <0x81200000 DT_SIZE_M(1)>;\n    };\n};\n", "src/app.h": "#pragma once\n#include \"frame.h\"\n#include <zephyr/kernel.h>\n#include <zephyr/device.h>\n\n#define MSG_SIZE   23U                               // F746 ham mesajı, bayt\n#define MSG_GAP_US 2000U                             // çerçeve içinde bundan uzun sessizlik: çerçeve yarım kaldı\n\n/* F746'dan gelen bir ham mesaj; zamanlar k_cycle_get_32 çevrimi. */\ntypedef struct\n{\n    uint8_t data[MSG_SIZE];\n    uint32_t first_cycles;                           // T1: çerçevenin ilk baytı alındı\n    uint32_t last_cycles;                            // T2: çerçevenin son baytı alındı\n} RawMsg;\n\n/* F746'dan gelen bir satır parçası. */\ntypedef struct\n{\n    uint8_t size;\n    uint8_t data[FRAME_DATA_MAX];                    // sıra baytı + karakterler\n} Piece;\n\nextern struct k_msgq raw_queue;                      // kesmeden thread'e RawMsg\nextern struct k_msgq piece_queue;                    // kesmeden line thread'ine Piece\nextern volatile uint32_t piece_drops;                // kuyruk doluyken gelen parça\nextern volatile uint32_t rx_errors;                  // hat hatası\nextern volatile uint32_t bad_len;                    // bozuk ya da yarım kalan çerçeve\nextern volatile uint32_t queue_drops;                // kuyruk doluyken gelen mesaj\n\nvoid uart_isr(const struct device *dev, void *user_data); // USART6 kesmesi\n", "src/app_isr.c": "/* Kesmeler: USART6 çerçevelerini main ve line thread'lerine, IPCC haberini link thread'ine verir; süre dolunca göndermeyi kapatır. */\n#include \"app.h\"\n#include \"f746_tx.h\"\n#include \"ipcc.h\"\n#include \"rpmsg_link.h\"\n#include <zephyr/drivers/uart.h>\n#include <string.h>\n\nstatic FrameRx rx;                                   // toplanan çerçeve\nstatic uint32_t first_cycles;                        // T1\nstatic uint32_t last_byte_cycles;                    // son baytın alındığı an\n\n/* Tam çerçeveyi türüne göre thread'ine verir; kuyruk doluysa kayıp sayılır. */\nstatic void give_frame(uint32_t now)\n{\n    uint8_t type = rx.raw[0];\n    uint8_t size = rx.raw[1];\n\n    if (type == FRAME_TELEM && size == MSG_SIZE)\n    {\n        RawMsg msg = { .first_cycles = first_cycles, .last_cycles = now };\n\n        memcpy(msg.data, &rx.raw[2], MSG_SIZE);\n\n        if (k_msgq_put(&raw_queue, &msg, K_NO_WAIT) != 0)\n        {\n            ++queue_drops;                           // thread yetişemedi, mesaj kayıp\n        }\n    }\n    else if (type == FRAME_LINE)\n    {\n        Piece piece = { .size = size };\n\n        memcpy(piece.data, &rx.raw[2], size);\n\n        if (k_msgq_put(&piece_queue, &piece, K_NO_WAIT) != 0)\n        {\n            ++piece_drops;                           // eksik parça line_add'de satırı düşürür\n        }\n    }\n    else\n    {\n        ++bad_len;\n    }\n}\n\n/* Bir baytı çerçeveye ekler; tam çerçeveyi iletir. */\nstatic void add_byte(uint8_t byte)\n{\n    uint32_t now = k_cycle_get_32();\n\n    if (rx.state != FRAME_WAIT_SOF && now - last_byte_cycles > k_us_to_cyc_floor32(MSG_GAP_US))\n    {\n        ++bad_len;                                   // yarım kalan çerçeve atılır\n        rx.state = FRAME_WAIT_SOF;\n    }\n\n    last_byte_cycles = now;\n    int result = frame_add(&rx, byte);\n\n    if (rx.state == FRAME_WAIT_TYPE)\n    {\n        first_cycles = now;                          // T1: bu bayt SOF\n    }\n\n    if (result > 0)\n    {\n        give_frame(now);                             // T2\n    }\n    else if (result < 0)\n    {\n        ++bad_len;\n    }\n}\n\n/* Hat hatalarını sayar, gelen baytları mesaja ekler. */\nvoid uart_isr(const struct device *dev, void *user_data)\n{\n    (void)user_data;\n\n    uart_irq_update(dev);                            // diğer uart_irq çağrılarından önce şart\n\n    if (uart_err_check(dev) > 0)\n    {\n        ++rx_errors;                                 // taşma, çerçeve ya da gürültü hatası\n    }\n\n    if (uart_irq_rx_ready(dev) > 0)\n    {\n        uint8_t byte;\n\n        while (uart_fifo_read(dev, &byte, 1) == 1)\n        {\n            add_byte(byte);\n        }\n    }\n\n    if (uart_irq_tx_ready(dev) > 0)\n    {\n        f746_tx_isr(dev);\n    }\n}\n\n/* Linux'un haberini link thread'ine iletir. */\nvoid ipcc_isr(const struct device *dev, void *user_data, uint32_t channel, volatile void *data)\n{\n    (void)dev;\n    (void)user_data;\n    (void)channel;\n    (void)data;\n    k_sem_give(&ipcc_sem);\n}\n\n/* Linux'un '1' komutu yenilenmedi: göndermeyi kapatır. */\nvoid lease_isr(struct k_timer *timer)\n{\n    (void)timer;\n    link_on = 0;\n    ++link_expired;\n}\n", "src/f746_tx.c": "/* F746'ya USART6'dan \"Linux var / yok\" mesajını ve PC'nin Linux'tan gelen baytlarını yollar:\n   link thread'i sıraya koyar, USART6 kesmesi hatta verir. */\n#include \"f746_tx.h\"\n#include <zephyr/kernel.h>\n#include <zephyr/drivers/uart.h>\n#include <zephyr/sys/crc.h>\n#include <zephyr/sys/ring_buffer.h>\n\n#define LINK_SOF       0xA5U                         // F746'daki raw_link.c ile aynı\n#define LINUX_MSG_TYPE 0x4CU                         // 'L'\n#define CMD_TYPE       0x43U                         // 'C'\n#define LINK_CRC8_POLY 0x07U                         // CRC-8/SMBUS, başlangıç 0\n\nvolatile uint32_t f746_tx_count;                     // hatta verilen durum mesajı\nvolatile uint32_t f746_tx_cmds;                      // hatta verilen komut çerçevesi\nvolatile uint32_t f746_tx_drops;                     // sıra dolu olduğu için atılan komut mesajı\n\n// Link thread'i yazar, USART6 kesmesi okur; 8192 bayt 0,2 s'lik hat\nRING_BUF_DECLARE(cmd_ring, 8192);\n\nstatic const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(usart6));\nstatic volatile uint32_t state_wanted;               // yollanacak durum mesajı: 0 yok, 1 \"yok\", 2 \"var\"\nstatic volatile uint32_t lost;                       // komut atıldı: sonraki çerçevenin sırası atlar\nstatic uint8_t out[CMD_FRAME_MAX];                   // hattaki mesaj; yalnız kesme kullanır\nstatic size_t out_len;\nstatic size_t out_pos;\nstatic uint8_t cmd_seq;                              // 7 bit\n\n/* Mesajı kurar; son bayt durumun tersidir, bozuk mesaj F746'da tanınmaz. */\nvoid linux_msg_build(uint8_t *msg, int on)\n{\n    msg[0] = LINK_SOF;\n    msg[1] = LINUX_MSG_TYPE;\n    msg[2] = on ? 1U : 0U;\n    msg[3] = (uint8_t)~msg[2];\n}\n\n/* msg[4]'ten başlayan n baytı komut çerçevesine alır; çerçevenin uzunluğunu döndürür. */\nsize_t cmd_frame_build(uint8_t *msg, uint8_t seq, size_t n)\n{\n    msg[0] = LINK_SOF;\n    msg[1] = CMD_TYPE;\n    msg[2] = (uint8_t)(1U + n);\n    msg[3] = seq;\n    msg[4U + n] = crc8(&msg[1], 3U + n, LINK_CRC8_POLY, 0x00, false);\n\n    return 5U + n;\n}\n\n/* Durum mesajını ister; öncekisi yollanmadıysa yenisi geçerlidir. */\nvoid f746_tx_state(int on)\n{\n    state_wanted = on ? 2U : 1U;\n    uart_irq_tx_enable(uart);\n}\n\n/* Baytları sıraya koyar; sığmazsa mesajın tamamı atılır ve sayılır. */\nvoid f746_tx_command(const uint8_t *data, size_t size)\n{\n    if (ring_buf_space_get(&cmd_ring) < size)\n    {\n        ++f746_tx_drops;\n        lost = 1;                                    // F746 eksik olduğunu sıradan anlar\n        return;\n    }\n\n    (void)ring_buf_put(&cmd_ring, data, (uint32_t)size);\n    uart_irq_tx_enable(uart);\n}\n\n/* Sıradaki mesajı out'a kurar; yollanacak yoksa 0. Durum mesajı önce gider. */\nstatic size_t next_message(void)\n{\n    uint32_t wanted = state_wanted;\n\n    if (wanted != 0)\n    {\n        state_wanted = 0;\n        linux_msg_build(out, wanted == 2U);\n        ++f746_tx_count;\n\n        return LINUX_MSG_SIZE;\n    }\n\n    size_t n = ring_buf_get(&cmd_ring, &out[4], CMD_CHARS);\n\n    if (n == 0)\n    {\n        return 0;\n    }\n\n    if (lost)\n    {\n        lost = 0;\n        cmd_seq = (uint8_t)((cmd_seq + 1U) & 0x7FU);\n    }\n\n    size_t size = cmd_frame_build(out, cmd_seq, n);\n\n    cmd_seq = (uint8_t)((cmd_seq + 1U) & 0x7FU);\n    ++f746_tx_cmds;\n\n    return size;\n}\n\n/* Sığan baytları FIFO'ya yazar; yollanacak kalmayınca yazma kesmesini kapatır. */\nvoid f746_tx_isr(const struct device *dev)\n{\n    if (out_pos == out_len)\n    {\n        out_len = next_message();\n        out_pos = 0;\n\n        if (out_len == 0)\n        {\n            uart_irq_tx_disable(dev);\n            return;\n        }\n    }\n\n    out_pos += (size_t)uart_fifo_fill(dev, &out[out_pos], (int)(out_len - out_pos));\n}\n", "src/f746_tx.h": "#pragma once\n#include <stddef.h>\n#include <stdint.h>\n#include <zephyr/device.h>\n\n#define LINUX_MSG_SIZE 4U                            // F746'ya giden \"Linux var / yok\" mesajı, bayt\n#define CMD_CHARS      31U                           // bir komut çerçevesindeki PC baytı\n#define CMD_FRAME_MAX  (4U + 1U + CMD_CHARS)         // SOF, tür, uzunluk, sıra, veri, CRC8\n\nvoid linux_msg_build(uint8_t *out, int on);                  // LINUX_MSG_SIZE bayt kurar\nsize_t cmd_frame_build(uint8_t *out, uint8_t seq, size_t n); // out[4]'teki n baytı çerçeveler; çerçeve uzunluğu\nvoid f746_tx_state(int on);                                  // durum mesajını kesmeyle yollar, beklemez\nvoid f746_tx_command(const uint8_t *data, size_t size);      // PC'nin baytlarını sıraya koyar, beklemez\nvoid f746_tx_isr(const struct device *dev);                  // USART6 yazmaya hazır\n", "src/frame.c": "/* F746'nın USART6 çerçevelerini çözer ve satır parçalarını birleştirir; donanım ve kesme kullanmaz. */\n#include \"frame.h\"\n#include <zephyr/sys/crc.h>\n#include <string.h>\n\n#define FRAME_CRC8_POLY 0x07U                        // CRC-8/SMBUS, başlangıç 0\n\n/* Bir baytı ekler; bozuk çerçevenin son baytı yeni çerçevenin başı olabilir. */\nint frame_add(FrameRx *rx, uint8_t byte)\n{\n    switch (rx->state)\n    {\n    case FRAME_WAIT_SOF:\n        rx->state = byte == FRAME_SOF ? FRAME_WAIT_TYPE : FRAME_WAIT_SOF;\n        return 0;\n\n    case FRAME_WAIT_TYPE:\n        if (byte == FRAME_TELEM || byte == FRAME_LINE)\n        {\n            rx->raw[0] = byte;\n            rx->state = FRAME_WAIT_LEN;\n            return 0;\n        }\n        break;\n\n    case FRAME_WAIT_LEN:\n        if (byte >= 1U && byte <= FRAME_DATA_MAX)\n        {\n            rx->raw[1] = byte;\n            rx->pos = 0;\n            rx->state = FRAME_WAIT_DATA;\n            return 0;\n        }\n        break;\n\n    case FRAME_WAIT_DATA:\n        rx->raw[2U + rx->pos] = byte;\n        ++rx->pos;\n\n        if (rx->pos == rx->raw[1])\n        {\n            rx->state = FRAME_WAIT_CRC;\n        }\n        return 0;\n\n    case FRAME_WAIT_CRC:\n        if (byte == crc8(rx->raw, 2U + rx->raw[1], FRAME_CRC8_POLY, 0x00, false))\n        {\n            rx->state = FRAME_WAIT_SOF;\n            return 1;\n        }\n        break;\n    }\n\n    rx->state = byte == FRAME_SOF ? FRAME_WAIT_TYPE : FRAME_WAIT_SOF;\n\n    return -1;\n}\n\n/* Parçayı satıra ekler; piece[0] sıra baytıdır. Sırası tutmayan parçada satır atılır, sonraki satır etkilenmez. */\nsize_t line_add(LineRx *rx, const uint8_t *piece, size_t size)\n{\n    uint8_t seq = piece[0] & (uint8_t)~PIECE_FIRST;\n    int first = (piece[0] & PIECE_FIRST) != 0;\n    int in_order = seq == rx->next;\n\n    rx->next = (uint8_t)((seq + 1U) & 0x7FU);\n    ++piece;\n    --size;\n\n    if (first)\n    {\n        if (rx->open)\n        {\n            ++rx->lost;                              // önceki satırın sonu gelmedi\n        }\n\n        rx->open = 1;\n        rx->len = 0;\n    }\n    else if (!rx->open)\n    {\n        return 0;                                    // atılan satırın kalanı\n    }\n    else if (!in_order || rx->len + size > LINE_MAX)\n    {\n        rx->open = 0;\n        ++rx->lost;\n        return 0;\n    }\n\n    memcpy(&rx->buf[rx->len], piece, size);\n    rx->len += size;\n\n    if (size == 0 || rx->buf[rx->len - 1U] != '\\n')\n    {\n        return 0;\n    }\n\n    rx->open = 0;\n\n    return rx->len;\n}\n", "src/frame.h": "#pragma once\n#include <stddef.h>\n#include <stdint.h>\n\n#define FRAME_SOF      0xA5U                         // F746'daki raw_link.c ile aynı\n#define FRAME_TELEM    0x54U                         // 'T': 23 bayt ham telemetri\n#define FRAME_LINE     0x44U                         // 'D': sıra baytı + satırın bir parçası\n#define FRAME_DATA_MAX 32U\n#define PIECE_FIRST    0x80U                         // sıra baytında: satırın ilk parçası\n#define LINE_MAX       544U                          // F746'nın en uzun satırı 529\n\ntypedef enum\n{\n    FRAME_WAIT_SOF,\n    FRAME_WAIT_TYPE,\n    FRAME_WAIT_LEN,\n    FRAME_WAIT_DATA,\n    FRAME_WAIT_CRC\n} FrameState;\n\n/* Bayt bayt toplanan çerçeve. */\ntypedef struct\n{\n    FrameState state;\n    uint8_t raw[2U + FRAME_DATA_MAX];                // tür, uzunluk, veri\n    size_t pos;                                      // alınan veri baytı\n} FrameRx;\n\n/* Parçalardan birleşen satır. */\ntypedef struct\n{\n    uint8_t buf[LINE_MAX];\n    size_t len;\n    uint8_t next;                                    // beklenen sıra\n    int open;                                        // ilk parçası alınmış satır var\n    uint32_t lost;                                   // eksik parça yüzünden atılan satır\n} LineRx;\n\nint frame_add(FrameRx *rx, uint8_t byte);                              // 1 tam çerçeve, -1 bozuk, 0 sürüyor\nsize_t line_add(LineRx *rx, const uint8_t *piece, size_t size);        // satır bittiyse uzunluğu, yoksa 0\n", "src/ipcc.c": "/* IPCC posta kutusu: Linux'a haber gönderir; gelen haber ipcc_isr ile semafora dönüşür. */\n#include \"ipcc.h\"\n#include <zephyr/drivers/ipm.h>\n#include <soc.h>\n#include <stm32_ll_ipcc.h>\n\nvolatile uint32_t ipcc_busy;\nvolatile uint32_t ipcc_errors;\n\nstatic const struct device *const ipm = DEVICE_DT_GET(DT_CHOSEN(zephyr_ipc));\nstatic IPCC_TypeDef *const regs = (IPCC_TypeDef *)DT_REG_ADDR(DT_CHOSEN(zephyr_ipc));\n\n/* IPCC kesmelerini açar; başarı 1, sürücü hazır değilse 0. */\nint ipcc_open(void)\n{\n    if (!device_is_ready(ipm))\n    {\n        return 0;\n    }\n\n    ipm_register_callback(ipm, ipcc_isr, NULL);\n\n    return ipm_set_enabled(ipm, 1) == 0;\n}\n\n/* Linux'a bir kanaldan kesme gönderir. */\nvoid ipcc_notify(uint32_t channel)\n{\n    // ipm_send dolu kanalda boş döner; bekleyen haber Linux'u zaten uyandıracak\n    if (LL_C2_IPCC_IsActiveFlag_CHx(regs, LL_IPCC_CHANNEL_1 << channel))\n    {\n        ++ipcc_busy;\n        return;\n    }\n\n    if (ipm_send(ipm, 0, channel, NULL, 0) != 0)\n    {\n        ++ipcc_errors;\n    }\n}\n", "src/ipcc.h": "#pragma once\n#include <zephyr/kernel.h>\n#include <zephyr/device.h>\n\nextern struct k_sem ipcc_sem;                        // Linux haber verdi: kesmeden link thread'ine\nextern volatile uint32_t ipcc_busy;                  // Linux önceki haberi almadığı için atlanan haber\nextern volatile uint32_t ipcc_errors;                // sürücünün reddettiği haber\n\nint ipcc_open(void);                                 // IPCC kesmelerini açar; başarı 1\nvoid ipcc_notify(uint32_t channel);                  // Linux'a kesme gönderir, beklemez\nvoid ipcc_isr(const struct device *dev, void *user_data, uint32_t channel, volatile void *data); // IPCC alma kesmesi\n", "src/line_task.c": "/* Line thread'i: USART6 kesmesinin verdiği satır parçalarını birleştirir, tam satırı Linux'a verir. */\n#include \"app.h\"\n#include \"rpmsg_link.h\"\n\n// Parça en az 0,43 ms'de bir gelir: 32 parça 14 ms pay\nK_MSGQ_DEFINE(piece_queue, sizeof(Piece), 32, 4);\nvolatile uint32_t piece_drops;\nvolatile uint32_t line_count;\n\nstatic LineRx rx;\n\n/* piece_queue'dan okur, satır bitince link_send_line ile verir; eksik parçalı satır rx.lost'ta sayılır. */\nstatic void line_task(void *a, void *b, void *c)\n{\n    ARG_UNUSED(a);\n    ARG_UNUSED(b);\n    ARG_UNUSED(c);\n\n    for (;;)\n    {\n        Piece piece;\n\n        k_msgq_get(&piece_queue, &piece, K_FOREVER); // thread parça gelene kadar uyur\n        size_t len = line_add(&rx, piece.data, piece.size);\n\n        if (len > 0)\n        {\n            ++line_count;\n            (void)link_send_line(rx.buf, len);       // kayıp link_drops ve link_skipped'te\n        }\n    }\n}\n\n// Öncelik 6: telemetri (main, 0) ve link (5) thread'lerinden sonra; stack 1024 bayt\nK_THREAD_DEFINE(line_id, 1024, line_task, NULL, NULL, NULL, 6, 0, 0);\n", "src/main.c": "/* MP257 Cortex-M33 uygulaması. M6: F746'nın ham mesajlarını TELEM paketine çevirip Linux'a verir, sırasını ve sürelerini tutar. */\n#include \"packet.h\"\n#include \"rpmsg_link.h\"\n#include <zephyr/drivers/gpio.h>\n#include <zephyr/drivers/uart.h>\n#include <zephyr/sys/byteorder.h>\n\n#define LED_MSGS 50U                                 // 100 Hz'de LED 0,5 saniyede bir değişir\n\n/* Bir sürenin özeti, k_cycle_get_32 çevrimi; jitter = max - min. */\ntypedef struct\n{\n    uint32_t count;\n    uint32_t min;\n    uint32_t max;\n    uint64_t sum;\n} Stat;\n\n// Kesme ile paylaşılan nesneler; 8 mesaj = 80 ms pay\nK_MSGQ_DEFINE(raw_queue, sizeof(RawMsg), 8, 4);\nvolatile uint32_t rx_errors;\nvolatile uint32_t bad_len;\nvolatile uint32_t queue_drops;\n\n// Linux'tan okunan sonuçlar\nvolatile uint32_t msg_count;                         // alınan tam mesaj\nvolatile uint32_t seq_gaps;                          // sırada atlama\nvolatile Stat rx_time = { .min = UINT32_MAX };       // T2 - T1: ilk bayttan 23. bayta\nvolatile Stat wake_time = { .min = UINT32_MAX };     // T3 - T2: kesmeden thread'e\nvolatile Stat proc_time = { .min = UINT32_MAX };     // T4 - T3: sıra denetimi ve paket kurma\nvolatile Stat send_time = { .min = UINT32_MAX };     // T5 - T4: paketi Linux'a verme, yalnız gönderilenler\nuint8_t last_packet[PKT_SIZE];                       // son TELEM paketi\n\n// Donanım tanımındaki led0: LD9, GPIOH pin 6\nstatic const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);\n\n// PF13 TX, PF14 RX, 460800\nstatic const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(usart6));\n\n/* Bir süreyi özete ekler. */\nstatic void stat_add(volatile Stat *stat, uint32_t cycles)\n{\n    if (cycles < stat->min)\n    {\n        stat->min = cycles;\n    }\n\n    if (cycles > stat->max)\n    {\n        stat->max = cycles;\n    }\n\n    stat->sum += cycles;\n    ++stat->count;\n}\n\n/* prev_seq bir öncekinden 1 fazla değilse atlama sayar. */\nstatic void check_seq(const RawMsg *msg)\n{\n    static uint16_t last_seq;\n    static int have_seq;\n\n    // F746 yeni açıldı: henüz önceki mesaj yok, sıra yeniden başlar\n    if (!(msg->data[RAW_FLAGS_OFFSET] & RAW_FLAG_PREV))\n    {\n        have_seq = 0;\n        return;\n    }\n\n    uint16_t seq = sys_get_be16(&msg->data[RAW_PREV_SEQ_OFFSET]);\n\n    if (have_seq && (uint16_t)(seq - last_seq) != 1U)\n    {\n        ++seq_gaps;\n    }\n\n    last_seq = seq;\n    have_seq = 1;\n}\n\n/* LED ve USART6'yı hazırlar, gelen her mesajı işler; dönmez. */\nint main(void)\n{\n    if (!gpio_is_ready_dt(&led) || !device_is_ready(uart))\n    {\n        k_panic();                                   // sürücü açılmadı\n    }\n\n    if (gpio_pin_configure_dt(&led, GPIO_OUTPUT_INACTIVE) != 0)\n    {\n        k_panic();                                   // pin çıkış yapılamadı\n    }\n\n    if (uart_irq_callback_user_data_set(uart, uart_isr, NULL) != 0)\n    {\n        k_panic();                                   // kesme bağlanamadı\n    }\n\n    (void)uart_err_check(uart);                      // açılıştan kalan hata bayrakları temizlenir\n    uart_irq_rx_enable(uart);\n    uart_irq_err_enable(uart);\n\n    uint16_t m33_us = 0;                             // önceki paketin T5 - T1'i, µs; 0: yok\n\n    for (;;)\n    {\n        RawMsg msg;\n\n        k_msgq_get(&raw_queue, &msg, K_FOREVER);     // thread mesaj gelene kadar uyur\n        uint32_t woken = k_cycle_get_32();           // T3\n\n        check_seq(&msg);\n        packet_build(last_packet, msg.data, m33_us);\n        uint32_t built = k_cycle_get_32();           // T4\n\n        int sent = link_send(last_packet, PKT_SIZE);\n        uint32_t handed = k_cycle_get_32();          // T5\n\n        // Özetler T5'ten sonra: ölçüm kendi süresini aşamalara eklemez\n        stat_add(&rx_time, msg.last_cycles - msg.first_cycles);\n        stat_add(&wake_time, woken - msg.last_cycles);\n        stat_add(&proc_time, built - woken);\n\n        if (sent)\n        {\n            stat_add(&send_time, handed - built);\n        }\n\n        // Sıradaki paket bu paketin T5 - T1'ini taşır (F746'nın prev_us'u gibi); gönderilmediyse 0\n        uint32_t us = k_cyc_to_us_floor32(handed - msg.first_cycles);\n        m33_us = !sent ? 0U : (us > UINT16_MAX ? UINT16_MAX : (uint16_t)us);\n\n        ++msg_count;                                 // paket hazır olduktan sonra artar\n\n        if (msg_count % LED_MSGS == 0 && gpio_pin_toggle_dt(&led) != 0)\n        {\n            k_panic();                               // pin yazılamadı\n        }\n    }\n}\n", "src/packet.c": "/* Ham mesajdan Host'un beklediği TELEM paketini kurar; donanım ve kesme kullanmaz. */\n#include \"packet.h\"\n#include <zephyr/sys/byteorder.h>\n#include <zephyr/sys/crc.h>\n#include <string.h>\n\n#define PKT_SOF  0xA5U\n#define PKT_VER  0x01U\n#define PKT_TELEM 0x30U                               // Host'taki TELEM türü\n#define TELEM_CRC8_POLY 0x07U                         // CRC-8/SMBUS: yansıtma ve xorout yok, başlangıç 0\n\n/* Paketin SEQ'ini döndürür: F746'nın prev_seq'i + 1; önceki mesaj bilgisi yoksa 0. */\nuint16_t packet_seq(const uint8_t *raw)\n{\n    if (!(raw[RAW_FLAGS_OFFSET] & RAW_FLAG_PREV))\n    {\n        return 0;\n    }\n\n    return (uint16_t)(sys_get_be16(&raw[RAW_PREV_SEQ_OFFSET]) + 1U);\n}\n\n/* 23 baytlık ham mesajı ve önceki paketin M33 süresini 35 baytlık pakete çevirir. */\nvoid packet_build(uint8_t *out, const uint8_t *raw, uint16_t m33_us)\n{\n    out[0] = PKT_SOF;\n    out[1] = PKT_VER;\n    out[2] = PKT_TELEM;\n    out[3] = 0;                                       // bayrak yok: veri paketi\n    sys_put_be16(packet_seq(raw), &out[4]);\n    out[6] = 0;                                       // REQ_ID: veride 0\n    out[7] = 0;\n    out[8] = MSG_SIZE + M33_US_SIZE;\n    memcpy(&out[PKT_HEADER_SIZE], raw, MSG_SIZE);\n    sys_put_be16(m33_us, &out[PKT_HEADER_SIZE + MSG_SIZE]);  // bir paket kendi süresini taşıyamaz: öncekinin süresi\n    out[PKT_SIZE - 1U] = crc8(out, PKT_SIZE - 1U, TELEM_CRC8_POLY, 0x00, false);\n}\n", "src/packet.h": "#pragma once\n#include \"app.h\"\n\n#define PKT_HEADER_SIZE 9U                           // SOF'tan LEN'e\n#define M33_US_SIZE     2U                           // önceki paketin T5 - T1 süresi, µs, yüksek bayt önce\n#define PKT_SIZE        (PKT_HEADER_SIZE + MSG_SIZE + M33_US_SIZE + 1U) // başlık + ham mesaj + M33 süresi + CRC8 = 35\n\n#define RAW_FLAGS_OFFSET    18U                      // ham mesajda flags\n#define RAW_PREV_SEQ_OFFSET 19U                      // önceki mesajın sırası, yüksek bayt önce\n#define RAW_FLAG_PREV       0x04U                    // prev_seq geçerli\n\nuint16_t packet_seq(const uint8_t *raw);                    // paketin SEQ'i: prev_seq + 1, prev yoksa 0\nvoid packet_build(uint8_t *out, const uint8_t *raw, uint16_t m33_us); // 23 ham bayt + M33 süresi: 35 baytlık TELEM paketi\n", "src/rpmsg_link.c": "/* RPMsg kanalı: link thread'i Linux hazır olunca rpmsg-raw uç noktasını açar ve komutları alır; main thread'i paketi link_send ile verir. */\n#include \"rpmsg_link.h\"\n#include \"f746_tx.h\"\n#include \"ipcc.h\"\n#include <openamp/open_amp.h>\n#include <metal/sys.h>\n#include <resource_table.h>\n#include <string.h>\n\n#define SHM_ADDR DT_REG_ADDR(DT_CHOSEN(zephyr_ipc_shm))\n#define SHM_SIZE DT_REG_SIZE(DT_CHOSEN(zephyr_ipc_shm))\n\nK_SEM_DEFINE(ipcc_sem, 0, 1);                        // 1 yeter: bir uyanışta bütün mesajlar işlenir\nK_TIMER_DEFINE(lease_timer, lease_isr, NULL);        // her '1' baştan başlatır\n\nvolatile uint32_t link_state = LINK_WAIT;\nvolatile int32_t link_error;\nvolatile uint32_t link_rx;\nvolatile uint32_t link_unknown;\nvolatile uint32_t link_on;\nvolatile uint32_t link_expired;\nvolatile uint32_t link_sent;\nvolatile uint32_t link_skipped;\nvolatile uint32_t link_drops;\n\nstatic metal_phys_addr_t shm_phys = SHM_ADDR;\nstatic metal_phys_addr_t table_phys;\nstatic struct metal_io_region shm_io;                // vring'ler ve tamponlar\nstatic struct metal_io_region table_io;              // resource table\nstatic struct rpmsg_virtio_device rvdev;\nstatic struct rpmsg_endpoint endpoint;\n\n/* Kütüphane Linux'a haber vermek isteyince çağrılır. */\nstatic int notify_linux(void *priv, uint32_t id)\n{\n    (void)priv;\n    ipcc_notify(id);\n\n    return 0;\n}\n\n/* Linux'un mesajını uygular: '1' LINK_LEASE_MS boyunca gönder, '0' dur, 'C' + baytlar F746'ya gider. */\nstatic int on_message(struct rpmsg_endpoint *ept, void *data, size_t len, uint32_t src, void *priv)\n{\n    (void)ept;\n    (void)src;\n    (void)priv;\n    ++link_rx;\n\n    const uint8_t *msg = data;\n    uint8_t command = len >= 1 ? msg[0] : 0;\n\n    if (command == 'C' && len > 1)\n    {\n        f746_tx_command(&msg[1], len - 1U);\n    }\n    else if (command == '1' && len == 1)\n    {\n        // Okuyan program çökerse '1' kesilir, süre dolunca gönderme durur\n        k_timer_start(&lease_timer, K_MSEC(LINK_LEASE_MS), K_NO_WAIT);\n        link_on = 1;                                 // Linux'un adresi bu mesajla öğrenildi\n        f746_tx_state(1);                            // F746 TELEM'i PC'ye yollamayı keser\n    }\n    else if (command == '0' && len == 1)\n    {\n        k_timer_stop(&lease_timer);\n        link_on = 0;                                 // okuyan yok: paketler Linux çekirdeğinde birikmesin\n        f746_tx_state(0);                            // F746 hemen PC'ye döner\n    }\n    else\n    {\n        ++link_unknown;\n    }\n\n    return RPMSG_SUCCESS;\n}\n\n/* Paketi tampona kopyalar ve Linux'a haber verir; başarı 1. */\nint link_send(const void *data, size_t size)\n{\n    if (!link_on)\n    {\n        ++link_skipped;\n        return 0;\n    }\n\n    // trysend tampon yoksa beklemeden hata döner\n    if (rpmsg_trysend(&endpoint, data, size) < 0)\n    {\n        ++link_drops;\n        return 0;\n    }\n\n    ++link_sent;\n\n    return 1;\n}\n\n/* Satırı 'L', bayrak (1 ilk, 2 son), 2 bayt sıra, veri biçiminde verir; sıra eksikse okuyan satırı atar. */\nint link_send_line(const uint8_t *line, size_t size)\n{\n    static uint16_t seq;                             // yalnız line thread'i çağırır\n    static uint8_t msg[4U + LINE_CHUNK];\n    int ok = 1;\n\n    for (size_t pos = 0; pos < size;)\n    {\n        size_t n = size - pos < LINE_CHUNK ? size - pos : LINE_CHUNK;\n\n        msg[0] = 'L';\n        msg[1] = (uint8_t)((pos == 0 ? 1U : 0U) | (pos + n == size ? 2U : 0U));\n        msg[2] = (uint8_t)(seq >> 8);\n        msg[3] = (uint8_t)seq;\n        memcpy(&msg[4], &line[pos], n);\n        ++seq;                                       // verilemeyen mesaj da sırada boşluk bırakır\n        pos += n;\n\n        if (!link_send(msg, 4U + n))\n        {\n            ok = 0;\n        }\n    }\n\n    return ok;\n}\n\n/* Linux'un kanalı açmasını kesmeyle bekler; başarı 0. */\nstatic int wait_linux(struct virtio_device *vdev)\n{\n    for (;;)\n    {\n        uint8_t status;\n        int ret = virtio_get_status(vdev, &status);\n\n        // Linux'un haberi kesme açılmadan gelmiş olabilir: uyumadan önce durum okunur\n        if (ret != 0 || (status & VIRTIO_CONFIG_STATUS_DRIVER_OK))\n        {\n            return ret;\n        }\n\n        k_sem_take(&ipcc_sem, K_FOREVER);\n    }\n}\n\n/* Vring'leri bağlar ve uç noktayı açar; başarı 0. */\nstatic int open_channel(struct virtio_device *vdev, void *table)\n{\n    struct fw_rsc_vdev_vring *tx = rsc_table_get_vring0(table); // M33'ten Linux'a\n    struct fw_rsc_vdev_vring *rx = rsc_table_get_vring1(table); // Linux'tan M33'e\n\n    int ret = rproc_virtio_init_vring(vdev, 0, tx->notifyid, (void *)tx->da, &table_io, tx->num, tx->align);\n    if (ret != 0)\n    {\n        return ret;\n    }\n\n    ret = rproc_virtio_init_vring(vdev, 1, rx->notifyid, (void *)rx->da, &table_io, rx->num, rx->align);\n    if (ret != 0)\n    {\n        return ret;\n    }\n\n    ret = rpmsg_init_vdev(&rvdev, vdev, NULL, &shm_io, NULL);\n    if (ret != 0)\n    {\n        return ret;\n    }\n\n    // Linux bu adı görünce rpmsg_char sürücüsünü bağlar\n    return rpmsg_create_ept(&endpoint, rpmsg_virtio_get_rpmsg_device(&rvdev), \"rpmsg-raw\",\n                            RPMSG_ADDR_ANY, RPMSG_ADDR_ANY, on_message, NULL);\n}\n\n/* Kanalı durdurur; telemetri ayrı thread'de çalışmaya devam eder. */\nstatic void link_stop(int error)\n{\n    link_error = error;\n    link_state = LINK_FAILED;\n}\n\n/* Link thread'i: kanalı açar, sonra Linux'un her haberinde gelen mesajları on_message'a verir. */\nstatic void link_task(void *a, void *b, void *c)\n{\n    ARG_UNUSED(a);\n    ARG_UNUSED(b);\n    ARG_UNUSED(c);\n\n    struct metal_init_params params = METAL_INIT_DEFAULTS;\n    void *table;\n    int table_size;\n\n    int ret = metal_init(&params);\n    if (ret != 0)\n    {\n        link_stop(ret);\n        return;\n    }\n\n    rsc_table_get(&table, &table_size);\n    table_phys = (metal_phys_addr_t)table;\n    metal_io_init(&shm_io, (void *)SHM_ADDR, &shm_phys, SHM_SIZE, -1, 0, NULL);\n    metal_io_init(&table_io, table, &table_phys, table_size, -1, 0, NULL);\n\n    struct virtio_device *vdev = rproc_virtio_create_vdev(VIRTIO_DEV_DEVICE, VDEV_ID, rsc_table_to_vdev(table),\n                                                          &table_io, NULL, notify_linux, NULL);\n    if (vdev == NULL)\n    {\n        link_stop(-ENOMEM);                          // CONFIG_HEAP_MEM_POOL_SIZE yetmedi\n        return;\n    }\n\n    if (!ipcc_open())\n    {\n        link_stop(-ENODEV);\n        return;\n    }\n\n    ret = wait_linux(vdev);\n    if (ret == 0)\n    {\n        ret = open_channel(vdev, table);\n    }\n\n    if (ret != 0)\n    {\n        link_stop(ret);\n        return;\n    }\n\n    link_state = LINK_OPEN;\n\n    for (;;)\n    {\n        k_sem_take(&ipcc_sem, K_FOREVER);\n        rproc_virtio_notified(vdev, VRING1_ID);\n    }\n}\n\n// Öncelik 5: telemetri thread'i (main, 0) her zaman önce; stack 1536 bayt\nK_THREAD_DEFINE(link_id, 1536, link_task, NULL, NULL, NULL, 5, 0, 0);\n", "src/rpmsg_link.h": "#pragma once\n#include <zephyr/kernel.h>\n\n#define LINE_CHUNK 480U                              // bir RPMsg mesajındaki satır baytı (tampon 512, başlık 16 + 4)\n#define LINK_LEASE_MS 3000U                          // son '1'den bu kadar sonra gönderme kendiliğinden durur\n\ntypedef enum\n{\n    LINK_WAIT,                                       // Linux'un kanalı açması bekleniyor\n    LINK_OPEN,                                       // uç nokta açık, /dev/rpmsg0 oluşur\n    LINK_FAILED                                      // kanal kurulamadı, neden link_error'da\n} LinkState;\n\nextern volatile uint32_t link_state;                 // LinkState\nextern volatile int32_t link_error;                  // kanalı durduran hata kodu\nextern volatile uint32_t link_rx;                    // Linux'tan gelen mesaj\nextern volatile uint32_t link_unknown;               // tanınmayan komut\nextern volatile uint32_t link_on;                    // Linux paket istiyor: '1' açar, '0' ya da sürenin dolması kapatır\nextern volatile uint32_t link_expired;               // '1' yenilenmediği için durma sayısı\nextern volatile uint32_t link_sent;                  // Linux'a verilen paket\nextern volatile uint32_t link_skipped;               // Linux istemediği için atılan paket\nextern volatile uint32_t link_drops;                 // tampon dolu olduğu için atılan paket\n\nvoid lease_isr(struct k_timer *timer);               // süre doldu: göndermeyi kapatır\nint link_send(const void *data, size_t size);        // paketi Linux'a verir, beklemez; başarı 1\nint link_send_line(const uint8_t *line, size_t size); // satırı en çok LINE_CHUNK'lık mesajlarla verir; başarı 1\n"}</script>
+<script>
+{
+const SRC = JSON.parse(document.getElementById('src').textContent);
+const OV = 'boards/stm32mp257f_dk_stm32mp257fxx_m33.overlay';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex = b => b.toString(16).toUpperCase().padStart(2, '0');
+
+/* ---------- kod renklendirme ---------- */
+const KW = new Set('if else for while return switch case break static const volatile typedef struct enum void int bool uint8_t uint16_t uint32_t uint64_t int32_t size_t sizeof extern default false true'.split(' '));
+const RE = /\/\/.*$|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#\s*[a-z_]+|\b0x[0-9A-Fa-f]+U?\b|\b\d+(?:\.\d+)?U?\b|[A-Za-z_]\w*/g;
+function hlC(line, st)
+{
+    let out = '', i = 0;
+    if (st.c)
+    {
+        const e = line.indexOf('*/');
+        if (e < 0) { return '<span class="cm">' + esc(line) + '</span>'; }
+        out = '<span class="cm">' + esc(line.slice(0, e + 2)) + '</span>';
+        i = e + 2;
+        st.c = false;
+    }
+    RE.lastIndex = i;
+    let last = i, m;
+    while ((m = RE.exec(line)))
+    {
+        out += esc(line.slice(last, m.index));
+        const t = m[0];
+        let c = '';
+        if (t.startsWith('//')) { c = 'cm'; }
+        else if (t.startsWith('/*')) { c = 'cm'; if (t.length < 4 || !t.endsWith('*/')) { st.c = true; } }
+        else if (t[0] === '"' || t[0] === "'") { c = 'st2'; }
+        else if (t[0] === '#') { c = 'pp'; }
+        else if (/^\d/.test(t)) { c = 'nu'; }
+        else if (KW.has(t)) { c = 'kw'; }
+        else if (/^[A-Z][A-Z0-9_]+$/.test(t)) { c = 'mc'; }
+        else if (/^\s*\(/.test(line.slice(RE.lastIndex))) { c = 'fn'; }
+        out += c ? '<span class="' + c + '">' + esc(t) + '</span>' : esc(t);
+        last = RE.lastIndex;
+    }
+    return out + esc(line.slice(last));
+}
+function hlHash(line)
+{
+    if (/^\s*#/.test(line)) { return '<span class="cm">' + esc(line) + '</span>'; }
+    return esc(line).replace(/\b(CONFIG_\w+|[a-z_]+)(?=\()|\bCONFIG_\w+/g, s => '<span class="mc">' + s + '</span>');
+}
+const HL = {};
+function lines(f)
+{
+    if (!HL[f])
+    {
+        const raw = SRC[f].replace(/\n$/, '').split('\n');
+        const st = { c: false };
+        const hash = f.endsWith('.conf') || f.endsWith('.txt');
+        HL[f] = raw.map(l => hash ? hlHash(l) : hlC(l, st));
+    }
+    return HL[f];
+}
+function codeBox(f, a, b)
+{
+    const L = lines(f);
+    a = a || 1;
+    b = b || L.length;
+    let rows = '';
+    for (let n = a; n <= b; ++n) { rows += '<span class="r"><span class="n">' + n + '</span>' + (L[n - 1] || ' ') + '</span>'; }
+    const label = f.replace('boards/', '') + (a === 1 && b === L.length ? '' : ' : ' + a + (b > a ? '–' + b : ''));
+    return '<div class="codeh"><span>' + esc(label) + '</span><button data-copy="' + esc(f) + '" data-a="' + a + '" data-b="' + b + '">Kopyala</button></div><pre>' + rows + '</pre>';
+}
+document.addEventListener('click', e =>
+{
+    const btn = e.target.closest('button[data-copy]');
+    if (!btn) { return; }
+    const txt = SRC[btn.dataset.copy].split('\n').slice(btn.dataset.a - 1, +btn.dataset.b).join('\n');
+    const done = ok => { btn.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı'; setTimeout(() => { btn.textContent = 'Kopyala'; }, 1600); };
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+});
+
+/* ---------- blok diyagram ---------- */
+const ZONES = [
+    { c: '1/2', h: 'F746', bg: 'rgba(255,194,26,.08)' },
+    { c: '2/3', h: 'Kablo', bg: 'transparent' },
+    { c: '3/6', h: 'Cortex-M33 · Zephyr: kesmeler, nesneler, thread\'ler', bg: 'rgba(155,136,255,.12)' },
+    { c: '6/7', h: 'Paylaşılan bellek', bg: 'rgba(34,228,255,.07)' },
+    { c: '7/8', h: 'Cortex-A35 · Linux', bg: 'rgba(168,216,74,.08)' }
+];
+const ST = [
+    { id: 'f746', c: 1, r: '2/7', t: 'F746', s: 'IMU, 100 Hz; FreeRTOS' },
+    { id: 'wire', c: 2, r: '2/7', t: 'USART6', s: '460800 baud, PF13 TX, PF14 RX', w: 1 },
+    { id: 'isrrx', c: 3, r: '2/4', t: 'uart_isr · RX', s: 'add_byte → frame_add; T1, T2' },
+    { id: 'isrtx', c: 3, r: '4/5', t: 'uart_isr · TX', s: 'f746_tx_isr' },
+    { id: 'ipccisr', c: 3, r: '5/6', t: 'ipcc_isr', s: 'Linux\'un zili' },
+    { id: 'lease', c: 3, r: '6/7', t: 'lease_isr', s: 'k_timer, 3 s' },
+    { id: 'rawq', c: 4, r: '2/3', t: 'raw_queue', s: 'k_msgq, 8 × RawMsg' },
+    { id: 'pieceq', c: 4, r: '3/4', t: 'piece_queue', s: 'k_msgq, 32 × Piece' },
+    { id: 'ring', c: 4, r: '4/5', t: 'cmd_ring', s: 'ring_buf, 8192 B' },
+    { id: 'sem', c: 4, r: '5/6', t: 'ipcc_sem', s: 'k_sem, en çok 1' },
+    { id: 'linkon', c: 4, r: '6/7', t: 'link_on', s: 'gönderme izni' },
+    { id: 'main', c: 5, r: '2/3', t: 'main · 0', s: 'check_seq, packet_build' },
+    { id: 'line', c: 5, r: '3/4', t: 'line_task · 6', s: 'line_add' },
+    { id: 'link', c: 5, r: '4/6', t: 'link_task · 5', s: 'on_message' },
+    { id: 'vr0', c: 6, r: '2/4', t: 'vring0 → Linux', s: 'link_send, rpmsg_trysend; IPCC zili' },
+    { id: 'vr1', c: 6, r: '4/7', t: 'vring1 ← Linux', s: '8 tampon, 512 B' },
+    { id: 'linux', c: 7, r: '2/7', t: 'Linux', s: '/dev/rpmsg0, telem_udp → PC' }
+];
+const ROUTES = {
+    up: { col: '#A8D84A', steps: [
+        { at: 'f746', t: 'F746 ham mesajı çerçeveler', x: 'F746 her örnekte 23 baytlık ham mesajı yollar: A5, \'T\', 23, veri, CRC-8. Çerçevenin biçimi iki tarafta aynı sabitlerle tanımlı.', f: 'src/frame.h', a: 5, b: 10 },
+        { at: 'wire', t: '27 bayt, yaklaşık 586 µs', x: '460800 baud\'da bir bayt 21,7 µs. Overlay USART6\'nın 64 baytlık FIFO\'sunu açar: kesme biraz gecikse de bayt taşmaz.', f: OV, a: 3, b: 7 },
+        { at: 'isrrx', t: 'Kesme baytları çerçeveye ekler', x: 'Her RX kesmesinde FIFO boşaltılır, her bayt add_byte\'a gider. SOF baytında T1, CRC doğrulanınca T2 alınır. Ortada 2 ms\'den uzun sessizlik yarım çerçeveyi atar.', f: 'src/app_isr.c', a: 47, b: 74 },
+        { at: 'rawq', t: 'Mesaj kuyruğa kopyalanır, kesme beklemez', x: 'give_frame türe bakar: \'T\' ve 23 bayt ise RawMsg kurulur ve K_NO_WAIT ile raw_queue\'ya konur. Kuyruk doluysa queue_drops artar. 8 mesaj, 100 Hz\'de 80 ms pay.', f: 'src/app_isr.c', a: 13, b: 29 },
+        { at: 'main', t: 'main uyanır, paketi kurar', x: 'main K_FOREVER ile kuyrukta uyuyordu; mesaj gelince uyanır (T3). Sıra atlaması seq_gaps\'e yazılır, 35 baytlık paket packet_build ile kurulur (T4).', f: 'src/main.c', a: 105, b: 114 },
+        { at: 'vr0', t: 'link_send beklemeden verir', x: 'Linux istemiyorsa link_skipped, boş tampon yoksa link_drops. rpmsg_trysend paketi paylaşılan belleğe kopyalar ve IPCC ile Linux\'a haber verir (T5).', f: 'src/rpmsg_link.c', a: 78, b: 97 },
+        { at: 'linux', t: 'Linux okur; M33 süreleri özetler', x: 'Linux paketi /dev/rpmsg0\'dan okur, telem_udp UDP ile PC\'ye yollar. M33 süreleri T5\'ten sonra özete ekler; LED 50 mesajda bir, yani 0,5 s\'de bir değişir.', f: 'src/main.c', a: 116, b: 138 }
+    ] },
+    line: { col: '#9B88FF', steps: [
+        { at: 'f746', t: 'Satır parçalara bölünür', x: 'F746\'nın cevap ve rapor satırları \'D\' çerçeveleriyle gelir: sıra baytı ve en çok 15 karakter. Satırın ilk parçasında 0x80 biti açıktır.', f: 'src/app.h', a: 17, b: 22 },
+        { at: 'isrrx', via: ['wire'], t: 'Aynı çözücü, başka tür', x: 'frame_add türden bağımsız çalışır. Tür \'D\' ise give_frame bir Piece kurar ve piece_queue\'ya koyar; doluysa piece_drops artar.', f: 'src/app_isr.c', a: 30, b: 40 },
+        { at: 'pieceq', t: '32 parçalık kuyruk', x: 'Bir parça en az 0,43 ms\'de bir gelir; 32 parça 14 ms pay demek. Bu sürede line_task\'ın işini bitirmesi yeterli.', f: 'src/line_task.c', a: 5, b: 8 },
+        { at: 'line', t: 'line_task satırı birleştirir', x: 'Öncelik 6: telemetri ve Linux kanalı her zaman önce. Parçalar line_add ile birleşir; \'\\n\' gelince satır biter.', f: 'src/line_task.c', a: 12, b: 32 },
+        { at: 'vr0', t: 'Satır 480 baytlık mesajlara bölünür', x: 'link_send_line her mesajın başına \'L\', bayrak ve 16 bit sıra koyar. Verilemeyen mesaj da sırada boşluk bırakır; Linux eksik satırı atar.', f: 'src/rpmsg_link.c', a: 99, b: 125 },
+        { at: 'linux', t: 'Linux tam satırı Host\'a iletir', x: 'Tampon 512 bayt; RPMsg başlığı 16 ve satır başlığı 4 bayt düşünce 480 bayt veri kalır.', f: 'src/rpmsg_link.h', a: 4, b: 5 }
+    ] },
+    down: { col: '#22E4FF', steps: [
+        { at: 'linux', t: 'PC\'nin komutu Linux\'tan gelir', x: 'telem_udp, PC\'den gelen komut baytlarının başına \'C\' koyar ve /dev/rpmsg0\'a yazar. Uç noktanın adı rpmsg-raw.', f: 'src/rpmsg_link.c', a: 169, b: 171 },
+        { at: 'vr1', t: 'Mesaj vring1\'de, zil çalar', x: 'Linux mesajı paylaşılan bellekteki boş bir tampona yazar, vring1\'e ekler ve IPCC ile M33\'ün zilini çalar.', f: OV, a: 34, b: 45 },
+        { at: 'ipccisr', t: 'Kesme yalnız semaforu verir', x: 'ipcc_isr hiçbir iş yapmaz; işi link thread\'ine bırakır.', f: 'src/app_isr.c', a: 104, b: 112 },
+        { at: 'sem', t: 'Sınırı 1 olan semafor', x: 'Birden çok zil tek uyanışta toplanır: link_task bir uyanışta vring\'deki bütün mesajları işler.', f: 'src/rpmsg_link.c', a: 13, b: 14 },
+        { at: 'link', t: 'link_task mesajları dağıtır', x: 'rproc_virtio_notified vring1\'i boşaltır ve her mesaj için on_message çağrılır. \'C\' komutu f746_tx_command\'a gider.', f: 'src/rpmsg_link.c', a: 42, b: 56 },
+        { at: 'ring', t: '8 KB\'lik sıra', x: 'Baytlar ring_buf\'a konur ve TX kesmesi açılır. Sığmayan mesaj bütün atılır; lost bayrağı sıra numarasını bir atlatır.', f: 'src/f746_tx.c', a: 57, b: 69 },
+        { at: 'isrtx', t: 'TX kesmesi çerçeve kurar', x: 'FIFO boşaldıkça next_message sıradakini kurar: önce durum mesajı, sonra en çok 31 baytlık komut çerçevesi. Bir şey kalmayınca kesme kendini kapatır.', f: 'src/f746_tx.c', a: 71, b: 122 },
+        { at: 'wire', t: 'Komut çerçevesi hatta', x: 'A5, \'C\', uzunluk, 7 bit sıra, veri, CRC-8. CRC türden son veri baytına kadar.', f: 'src/f746_tx.c', a: 38, b: 48 },
+        { at: 'f746', t: 'F746 doğrular', x: 'CRC tutmayan çerçeve atılır. Sıra numarası atladıysa F746 bir parçanın kaybolduğunu bilir.', f: 'src/f746_tx.h', a: 6, b: 14 }
+    ] },
+    lease: { col: '#FFC21A', steps: [
+        { at: 'linux', t: 'telem_udp saniyede bir \'1\' yollar', x: 'Okuyan program yaşadığı sürece \'1\' gelir. Süre 3 s: bir \'1\' kaçsa bile gönderme kesilmez.', f: 'src/rpmsg_link.h', a: 5, b: 5 },
+        { at: 'link', via: ['vr1', 'ipccisr', 'sem'], t: '\'1\' sayacı baştan başlatır', x: 'on_message 3 s\'lik lease_timer\'ı yeniden kurar ve link_on\'u açar. Linux\'un adresi de bu mesajla öğrenilir.', f: 'src/rpmsg_link.c', a: 57, b: 69 },
+        { at: 'linkon', t: 'link_on = 1', x: 'main ve line_task\'ın paketleri artık Linux\'a gider.', f: 'src/rpmsg_link.c', a: 78, b: 86 },
+        { at: 'isrtx', t: '"Linux var" mesajı öne geçer', x: 'f746_tx_state(1) durumu yazar ve TX kesmesini açar. Durum mesajı komut sırasından önce gider: A5 4C 01 FE.', f: 'src/f746_tx.c', a: 29, b: 55 },
+        { at: 'f746', via: ['wire'], t: 'F746 Linux yoluna geçer', x: 'F746 TELEM\'i PC\'ye doğrudan yollamayı keser. 2,5 s canlılık mesajı görmezse PC\'ye döner.', f: 'src/f746_tx.h', a: 6, b: 12 },
+        { at: 'lease', t: 'Okuyan çökerse süre dolar', x: '\'1\' kesilince 3 s sonra lease_isr çalışır: link_on = 0, link_expired artar. k_timer\'ın işlevi kesme içinde çalışır.', f: 'src/app_isr.c', a: 114, b: 120 },
+        { at: 'main', via: ['linkon'], t: 'Paketler sayılarak bırakılır', x: 'link_send link_on kapalı görünce paketi link_skipped\'e sayar; Linux çekirdeğinde paket birikmez.', f: 'src/main.c', a: 116, b: 117 }
+    ] }
+};
+const dia = $('dia');
+dia.innerHTML = ZONES.map(z => '<div class="zone" style="grid-column:' + z.c + ';grid-row:1/7;background:' + z.bg + '"></div><div class="zh" style="grid-column:' + z.c + ';grid-row:1">' + esc(z.h) + '</div>').join('')
+    + ST.map(s => '<div class="st' + (s.w ? ' wire' : '') + '" id="s-' + s.id + '" style="grid-column:' + s.c + ';grid-row:' + s.r + '"><b>' + esc(s.t) + '</b><small>' + esc(s.s) + '</small></div>').join('')
+    + '<svg class="ov" id="ov" aria-hidden="true"></svg><div class="tok" id="tok"></div>';
+const ov = $('ov'), tok = $('tok');
+let route = 'up', k = 0, timer = null, playing = !RM;
+function ctr(id)
+{
+    const e = $('s-' + id);
+    return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2];
+}
+function top(id)
+{
+    const e = $('s-' + id);
+    return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop];
+}
+function pathOf(r)
+{
+    const pts = [];
+    for (const s of ROUTES[r].steps)
+    {
+        for (const v of (s.via || [])) { pts.push(v); }
+        pts.push(s.at);
+    }
+    return pts;
+}
+function drawOv()
+{
+    const R = ROUTES[route];
+    const pts = pathOf(route).map(ctr);
+    ov.innerHTML = '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + R.col + '" stroke-width="3" stroke-opacity=".55" stroke-dasharray="7 6" stroke-linejoin="round"/>';
+    const p = top(R.steps[k].at);
+    tok.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
+}
+function show(anim)
+{
+    const R = ROUTES[route], s = R.steps[k];
+    document.querySelector('.hero').style.setProperty('--rc', R.col);
+    const used = new Set(pathOf(route));
+    for (const st of ST)
+    {
+        const e = $('s-' + st.id);
+        e.classList.toggle('on', st.id === s.at);
+        e.classList.toggle('dim', !used.has(st.id));
+    }
+    $('stepn').textContent = 'Adım ' + (k + 1) + ' / ' + R.steps.length;
+    $('stept').textContent = s.t;
+    $('stepx').textContent = s.x;
+    $('stepcode').innerHTML = codeBox(s.f, s.a, s.b);
+    $('dots').innerHTML = R.steps.map((_, i) => '<i class="' + (i === k ? 'on' : '') + '"></i>').join('');
+    drawOv();
+    if (anim && !RM && k > 0)
+    {
+        const prev = R.steps[k - 1];
+        const pts = [prev.at].concat(s.via || [], [s.at]).map(top);
+        tok.animate(pts.map(p => ({ transform: 'translate(' + p[0] + 'px,' + p[1] + 'px)' })), { duration: 500 + 280 * (pts.length - 1), easing: 'ease-in-out' });
+    }
+}
+function go(d, anim)
+{
+    const n = ROUTES[route].steps.length;
+    k = (k + d + n) % n;
+    show(anim && d === 1 && k !== 0);
+}
+function setPlay(on)
+{
+    playing = on;
+    $('play').textContent = on ? 'Durdur' : 'Oynat';
+    clearInterval(timer);
+    if (on) { timer = setInterval(() => go(1, true), 3800); }
+}
+$('prev').onclick = () => { setPlay(false); go(-1, false); };
+$('next').onclick = () => { setPlay(false); go(1, true); };
+$('play').onclick = () => setPlay(!playing);
+for (const b of document.querySelectorAll('.tabs button'))
+{
+    b.onclick = () =>
+    {
+        for (const o of document.querySelectorAll('.tabs button')) { o.setAttribute('aria-pressed', String(o === b)); }
+        route = b.dataset.r;
+        k = 0;
+        show(false);
+        if (playing) { setPlay(true); }
+    };
+}
+document.querySelector('.hero').addEventListener('keydown', e =>
+{
+    if (e.target.tagName === 'SELECT') { return; }
+    if (e.key === 'ArrowRight') { setPlay(false); go(1, true); }
+    if (e.key === 'ArrowLeft') { setPlay(false); go(-1, false); }
+});
+const roDia = new ResizeObserver(() => drawOv());
+roDia.observe(dia);
+show(false);
+setPlay(playing);
+
+/* ---------- dosyalar ---------- */
+const FILES = [
+    ['src/main.c', '<span class="tag t-th">main thread · 0</span>', 'Açılışta LED ve USART6 kesmesini kurar, sonra sonsuza dek: ham mesajı al, sırasını denetle, paketi kur, Linux\'a ver, süreleri özetle.'],
+    ['src/app_isr.c', '<span class="tag t-isr">kesme</span>', 'Bütün kesme kodu: USART6 RX/TX, IPCC zili, kira zamanlayıcısı. Çerçeveyi türüne göre main ya da line thread\'ine verir.'],
+    ['src/rpmsg_link.c', '<span class="tag t-th">link_task · 5</span>', 'OpenAMP ile Linux kanalını kurar, gelen komutları uygular; link_send ve link_send_line başka thread\'lerden çağrılır.'],
+    ['src/f746_tx.c', '<span class="tag t-th">link</span> <span class="tag t-isr">TX kesmesi</span>', 'F746\'ya canlılık mesajını ve komut çerçevelerini yollar: link thread\'i sıraya koyar, TX kesmesi hatta verir.'],
+    ['src/frame.c', '<span class="tag t-pure">saf</span>', 'Çerçeve çözücü (frame_add) ve satır birleştirici (line_add). Donanım kullanmaz, PC\'de test edilir.'],
+    ['src/line_task.c', '<span class="tag t-th">line_task · 6</span>', 'Parçaları satıra birleştirir, tam satırı Linux\'a verir.'],
+    ['src/packet.c', '<span class="tag t-pure">saf</span>', 'Ham mesajdan 35 baytlık TELEM paketini kurar.'],
+    ['src/ipcc.c', '<span class="tag t-th">link</span>', 'IPCC posta kutusu: Linux\'a zil çalar; kanal hâlâ doluysa beklemez, ipcc_busy\'yi artırır.'],
+    ['prj.conf', '<span class="tag t-cfg">Kconfig</span>', 'Hangi sürücü ve kütüphanenin derleneceği.'],
+    [OV, '<span class="tag t-cfg">devicetree</span>', 'USART6 hızı ve FIFO, bellek yerleşimi, paylaşılan bellek.']
+];
+const nLines = f => SRC[f].replace(/\n$/, '').split('\n').length;
+$('ftab').tBodies[0].innerHTML = FILES.map(r => '<tr><td><code>' + esc(r[0].replace('boards/', '')) + '</code></td><td class="num">' + nLines(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('');
+
+/* ---------- sözlük ---------- */
+const DICT = [
+    ['K_THREAD_DEFINE', 'link_task, line_task', 'xTaskCreate', 'Derleme anında yaratılır, açılışta başlar. Yığın bayt.'],
+    ['main()', 'telemetri döngüsü', 'bir task', 'Zephyr main\'i kendi thread\'i olarak çalıştırır; önceliği 0.'],
+    ['K_MSGQ_DEFINE, k_msgq', 'raw_queue, piece_queue', 'xQueue', 'Değerle kopyalar; bekleyen thread varsa mesaj doğrudan ona verilir.'],
+    ['K_SEM_DEFINE, k_sem', 'ipcc_sem', 'xSemaphore', 'Sınırı 1 olan sayan semafor.'],
+    ['K_TIMER_DEFINE, k_timer', 'lease_timer', 'xTimer', 'Süre dolunca işlev kesme içinde çalışır, timer task\'ında değil.'],
+    ['RING_BUF_DECLARE', 'cmd_ring', 'StreamBuffer', 'Bekleme yok; kim yazar, kim okur kodda yazılı.'],
+    ['K_NO_WAIT, K_FOREVER', 'kesmede, thread\'de', '0, portMAX_DELAY', 'Kesmede hep K_NO_WAIT.'],
+    ['k_cycle_get_32', 'T1–T5', 'DWT CYCCNT', 'µs\'ye k_cyc_to_us_floor32 çevirir.'],
+    ['DEVICE_DT_GET, devicetree', 'usart6, led0, IPCC', 'CubeMX handle (huart6)', 'Donanım ayarı .overlay dosyasında.'],
+    ['prj.conf (Kconfig)', 'sürücü ve kütüphaneler', 'FreeRTOSConfig.h', 'Kapalı özellik hiç derlenmez.'],
+    ['k_panic()', 'açılış hataları', 'configASSERT / fatal', 'Sistemi durdurur.']
+];
+$('dict').tBodies[0].innerHTML = DICT.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td><td><code>' + esc(r[2]) + '</code></td><td>' + esc(r[3]) + '</td></tr>').join('');
+
+/* ---------- thread'ler ---------- */
+const THR = [
+    ['main', '0', 'varsayılan', 'k_msgq_get(&raw_queue, K_FOREVER)', 'uart_isr, \'T\' çerçevesi'],
+    ['link_task', '5', '1536 B', 'k_sem_take(&ipcc_sem, K_FOREVER)', 'ipcc_isr, Linux\'un zili'],
+    ['line_task', '6', '1024 B', 'k_msgq_get(&piece_queue, K_FOREVER)', 'uart_isr, \'D\' çerçevesi']
+];
+$('ttab').tBodies[0].innerHTML = THR.map(r => '<tr><td><code>' + r[0] + '</code></td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td><code>' + esc(r[3]) + '</code></td><td>' + esc(r[4]) + '</td></tr>').join('');
+const LANES = [['kesme', 'ISR', '#FF5C7A'], ['main', '0', '#A8D84A'], ['link', '5', '#22E4FF'], ['line', '6', '#9B88FF'], ['boşta', 'idle', '#56607A']];
+const EV = [
+    [3, 0, 5, 'line_add'], [0, 5, 6.5, ''], [3, 6.5, 10, ''], [0, 10, 11.5, ''], [3, 11.5, 15, ''], [0, 15, 17.5, 'T2'],
+    [1, 17.5, 30, 'T3 → paket → T5'], [3, 30, 40, 'devam'], [0, 40, 42, 'IPCC'], [2, 42, 55, 'on_message'],
+    [3, 55, 62, 'bitti'], [4, 62, 85, 'uyku'], [0, 85, 87, ''], [1, 87, 97, 'paket'], [4, 97, 100, '']
+];
+$('lanes').innerHTML = LANES.map((l, i) => '<div class="lb">' + l[0] + '<small>' + l[1] + '</small></div><div class="lane" id="ln' + i + '">'
+    + EV.filter(e => e[0] === i).map(e => '<div class="blk" data-s="' + e[1] + '" data-e="' + e[2] + '" style="left:' + e[1] + '%;width:' + (e[2] - e[1]) + '%;background:' + l[2] + '">' + esc(e[3]) + '</div>').join('')
+    + '</div>').join('');
+const blks = [...document.querySelectorAll('.blk')];
+const lanePh = [...document.querySelectorAll('.lane')].map(l => { const p = document.createElement('div'); p.className = 'ph'; l.appendChild(p); return p; });
+if (!RM)
+{
+    const T0 = performance.now();
+    const tick = now =>
+    {
+        const p = ((now - T0) / 9000 % 1.15) * 100;
+        for (const b of blks)
+        {
+            const s = +b.dataset.s, e = +b.dataset.e;
+            b.style.width = Math.max(0, Math.min(e, p) - s) + '%';
+        }
+        for (const ph of lanePh) { ph.style.left = Math.min(p, 100) + '%'; ph.style.opacity = p > 100 ? 0 : 1; }
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+else
+{
+    for (const ph of lanePh) { ph.remove(); }
+}
+
+/* ---------- çerçeve makinesi (frame.c'nin kopyası) ---------- */
+function crc8(data, poly, init)
+{
+    let crc = init;
+    for (const d of data)
+    {
+        crc ^= d;
+        for (let i = 0; i < 8; ++i) { crc = crc & 0x80 ? ((crc << 1) ^ poly) & 0xFF : (crc << 1) & 0xFF; }
+    }
+    return crc;
+}
+function frameAdd(rx, b)
+{
+    switch (rx.state)
+    {
+    case 0:
+        rx.state = b === 0xA5 ? 1 : 0;
+        return 0;
+    case 1:
+        if (b === 0x54 || b === 0x44) { rx.raw[0] = b; rx.state = 2; return 0; }
+        break;
+    case 2:
+        if (b >= 1 && b <= 32) { rx.raw[1] = b; rx.pos = 0; rx.state = 3; return 0; }
+        break;
+    case 3:
+        rx.raw[2 + rx.pos] = b;
+        ++rx.pos;
+        if (rx.pos === rx.raw[1]) { rx.state = 4; }
+        return 0;
+    case 4:
+        if (b === crc8(rx.raw.slice(0, 2 + rx.raw[1]), 0x07, 0)) { rx.state = 0; return 1; }
+        break;
+    }
+    rx.state = b === 0xA5 ? 1 : 0;
+    return -1;
+}
+window.zf = { crc8, frameAdd };
+const frameOf = (type, data) => { const raw = [type, data.length].concat(data); return [0xA5].concat(raw, [crc8(raw, 0x07, 0)]); };
+const RAW = [0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x05, 0xFF, 0xFB, 0x00, 0x02, 0x00, 0x7B, 0xFF, 0x9C, 0x0E, 0x10, 0x04, 0x01, 0xF3, 0x02, 0xBC];
+const ok = [...'OK\n'].map(c => c.charCodeAt(0));
+const fD = frameOf(0x44, [0x80].concat(ok));
+const fBad = fD.slice();
+fBad[fBad.length - 1] ^= 0x01;
+const GAP = -1;
+const PRE = [
+    ['Satır parçası: "OK\\n"', fD, 4],
+    ['Telemetri, 23 bayt', frameOf(0x54, RAW), 0],
+    ['Bozuk CRC, sonra sağlam çerçeve', fBad.concat(fD), 0],
+    ['Gürültü, sonra çerçeve', [0x13, 0x37, 0xA5, 0x99].concat(fD), 0],
+    ['Yarım çerçeve ve 2 ms sessizlik', fD.slice(0, 5).concat([GAP], fD), 0]
+];
+const SN = [['WAIT_SOF', 'A5 bekle'], ['WAIT_TYPE', 'T ya da D'], ['WAIT_LEN', '1–32'], ['WAIT_DATA', 'veri'], ['WAIT_CRC', 'CRC-8']];
+$('fsm').innerHTML = SN.map((s, i) => '<div id="fs' + i + '"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>').join('');
+$('preset').innerHTML = PRE.map((p, i) => '<option value="' + i + '">' + esc(p[0]) + '</option>').join('');
+let F = null, fTimer = null;
+/* Baytın çerçevedeki yeri: çözücünün kendisi koşularak bulunur. */
+function byteNotes(seq)
+{
+    const rx = { state: 0, raw: [], pos: 0 };
+    return seq.map(b =>
+    {
+        if (b === GAP) { rx.state = 0; return '> 2 ms'; }
+        const st = rx.state;
+        frameAdd(rx, b);
+        if (st === 0) { return b === 0xA5 ? 'SOF' : 'çöp'; }
+        if (st === 1) { return b === 0x54 || b === 0x44 ? "'" + String.fromCharCode(b) + "'" : 'tür?'; }
+        if (st === 2) { return 'boy'; }
+        if (st === 4) { return 'CRC'; }
+        if (b === 0x0A) { return '\\n'; }
+        return b >= 0x20 && b < 0x7F ? "'" + String.fromCharCode(b) + "'" : '';
+    });
+}
+function fLoad()
+{
+    clearInterval(fTimer);
+    $('fplay').textContent = 'Oynat';
+    const p = PRE[+$('preset').value];
+    F = { seq: p[1], i: 0, rx: { state: 0, raw: [], pos: 0 }, ok: 0, bad: 0, skip: 0, log: [] };
+    const notes = byteNotes(F.seq);
+    $('tape').innerHTML = F.seq.map((b, i) => '<span class="by' + (b === GAP ? ' gap' : '') + '" id="by' + i + '">' + (b === GAP ? 'sessiz' : hex(b)) + '<small>' + esc(notes[i]) + '</small></span>').join('');
+    for (let i = 0; i < p[2]; ++i) { fStep(true); }
+    fDraw();
+}
+function fStep(quiet)
+{
+    if (F.i >= F.seq.length) { return false; }
+    const b = F.seq[F.i];
+    let msg;
+    if (b === GAP)
+    {
+        if (F.rx.state !== 0) { ++F.bad; F.rx.state = 0; msg = 'sessizlik > 2 ms: yarım çerçeve atıldı, bad_len++'; }
+        else { msg = 'sessizlik: çerçeve dışında, sorun yok'; }
+    }
+    else
+    {
+        const before = F.rx.state;
+        const r = frameAdd(F.rx, b);
+        if (r > 0) { ++F.ok; msg = hex(b) + ' → 1  CRC tuttu: tam çerçeve, give_frame'; }
+        else if (r < 0) { ++F.bad; msg = hex(b) + ' → -1 bozuk, bad_len++' + (F.rx.state === 1 ? ' (bu bayt yeni SOF)' : ''); }
+        else if (before === 0 && F.rx.state === 0) { ++F.skip; msg = hex(b) + ' → 0  SOF değil, atlandı'; }
+        else { msg = hex(b) + ' → 0  ' + SN[before][0] + ' → ' + SN[F.rx.state][0]; }
+    }
+    F.log.push(msg);
+    ++F.i;
+    if (!quiet) { fDraw(); }
+    return true;
+}
+function fDraw()
+{
+    SN.forEach((_, i) => $('fs' + i).classList.toggle('on', F.rx.state === i));
+    F.seq.forEach((_, i) => { const e = $('by' + i); e.classList.toggle('done', i < F.i - 1); e.classList.toggle('cur', i === F.i - 1); });
+    $('cOk').textContent = F.ok;
+    $('cBad').textContent = F.bad;
+    $('cSkip').textContent = F.skip;
+    $('flog').textContent = F.log.slice(-6).join('\n') || 'Bir bayt gönder.';
+}
+$('preset').onchange = fLoad;
+$('fstep').onclick = () => { clearInterval(fTimer); $('fplay').textContent = 'Oynat'; fStep(false); };
+$('freset').onclick = fLoad;
+$('fplay').onclick = () =>
+{
+    if (fTimer && $('fplay').textContent === 'Durdur') { clearInterval(fTimer); $('fplay').textContent = 'Oynat'; return; }
+    if (F.i >= F.seq.length) { fLoad(); }
+    $('fplay').textContent = 'Durdur';
+    fTimer = setInterval(() => { if (!fStep(false)) { clearInterval(fTimer); $('fplay').textContent = 'Oynat'; } }, RM ? 120 : 380);
+};
+fLoad();
+
+/* ---------- paket (packet.c'nin kopyası) ---------- */
+function packetBuild(raw, m33us)
+{
+    const out = [0xA5, 0x01, 0x30, 0x00];
+    const seq = raw[18] & 0x04 ? ((raw[19] << 8 | raw[20]) + 1) & 0xFFFF : 0;
+    out.push(seq >> 8, seq & 0xFF, 0, 0, 23 + 2);
+    out.push(...raw, m33us >> 8, m33us & 0xFF);
+    out.push(crc8(out, 0x07, 0));
+    return out;
+}
+window.zf.packetBuild = packetBuild;
+const PK = packetBuild(RAW, 586);
+const PF = [
+    [0, 1, 'SOF', 'A5', '#FFC21A'], [1, 1, 'VER', '01', '#FFC21A'], [2, 1, 'TYPE', '30: TELEM', '#FFC21A'], [3, 1, 'FLAGS', '00: veri paketi', '#FFC21A'],
+    [4, 2, 'SEQ', 'prev_seq + 1 = 500', '#22E4FF'], [6, 2, 'REQ_ID', 'veride 0', '#FFC21A'], [8, 1, 'LEN', '25 = 23 + 2', '#FFC21A'],
+    [9, 6, 'ivme', 'x, y, z; 2 bayt', '#A8D84A'], [15, 6, 'jiroskop', 'x, y, z', '#8FC93A'], [21, 6, 'roll, pitch, yaw', '', '#B8E07A'],
+    [27, 1, 'flags', '0x04: prev_seq geçerli', '#9B88FF'], [28, 2, 'prev_seq', 'önceki mesajın sırası', '#9B88FF'], [30, 2, 'prev_us', 'F746 süresi', '#9B88FF'],
+    [32, 2, 'M33 süresi', 'önceki paketin T5 − T1, µs', '#FF9F6E'], [34, 1, 'CRC-8', 'ilk 34 bayt, poly 0x07', '#FF5C7A']
+];
+const colAt = i => PF.find(f => i >= f[0] && i < f[0] + f[1])[4];
+$('pkt').innerHTML = PK.map((b, i) => '<span class="pb" style="background:' + colAt(i) + '" title="bayt ' + i + '">' + hex(b) + '</span>').join('');
+$('pleg').innerHTML = PF.map(f => '<div><i style="background:' + f[4] + '"></i><b>' + esc(f[2]) + '</b> <span class="m" style="color:var(--mu)">[' + f[0] + (f[1] > 1 ? '–' + (f[0] + f[1] - 1) : '') + ']</span> ' + esc(f[3]) + '</div>').join('');
+$('pbuild').onclick = () =>
+{
+    const cells = [...document.querySelectorAll('.pb')];
+    cells.forEach(c => c.classList.add('off'));
+    cells.forEach((c, i) => setTimeout(() => c.classList.remove('off'), RM ? 0 : (i < 9 ? i * 60 : i < 32 ? 600 + (i - 9) * 25 : 1300 + (i - 32) * 200)));
+};
+
+/* ---------- süreler ---------- */
+const T = [['T2 − T1', 'çerçeve hatta', 562.7], ['T3 − T2', 'thread uyanır', 9.3], ['T4 − T3', 'paket kurulur', 8.7], ['T5 − T4', 'Linux\'a verilir', 5.6]];
+const bar = (lab, sub, v, max, col) => '<div><b class="m">' + lab + '</b><br><span style="font-size:13px;color:var(--mu)">' + sub + '</span></div><div class="bar" style="width:' + (v / max * 100) + '%' + (col ? ';background:' + col : '') + '"></div><div class="v">' + String(v).replace('.', ',') + ' µs</div>';
+$('bars').innerHTML = T.map(t => bar(t[0], t[1], t[2], 562.7)).join('');
+$('bars2').innerHTML = bar('DDR', 'program DDR\'de', 126.5, 126.5, 'var(--bad)') + bar('SRAM2', 'program iç bellekte', 3.0, 126.5, 'var(--up)');
+
+/* ---------- Linux kanalı ---------- */
+const LAD = [
+    ['metal_init, rsc_table_get', '', 'remoteproc tabloyu okudu', 'src/rpmsg_link.c', 188, 202],
+    ['rproc_virtio_create_vdev', '', '', 'src/rpmsg_link.c', 204, 210],
+    ['ipcc_open: zil kesmesi açık', '', '', 'src/ipcc.c', 13, 24],
+    ['wait_linux: durum oku, hazır değilse uyu', '', '', 'src/rpmsg_link.c', 127, 143],
+    ['ipcc_isr → ipcc_sem', '◀ zil', 'DRIVER_OK', 'src/app_isr.c', 104, 112],
+    ['open_channel: vring0, vring1', '', '', 'src/rpmsg_link.c', 145, 167],
+    ['rpmsg_create_ept("rpmsg-raw")', 'ad ▶', '/dev/rpmsg0 oluşur', 'src/rpmsg_link.c', 169, 171],
+    ['on_message: \'1\'', '◀ mesaj', 'telem_udp açıldı', 'src/rpmsg_link.c', 57, 63],
+    ['döngü: k_sem_take, rproc_virtio_notified', '', '', 'src/rpmsg_link.c', 230, 237]
+];
+$('ladder').innerHTML = '<li class="seen" style="opacity:1;background:none;border:0"><b>M33, link_task</b><span></span><b class="r2">Linux</b></li>'
+    + LAD.map((l, i) => '<li id="ld' + i + '" tabindex="0"><span class="m" style="font-size:13px">' + esc(l[0]) + '</span><span class="ar">' + esc(l[1] || '·') + '</span><span class="r2" style="font-size:14px">' + esc(l[2]) + '</span></li>').join('');
+let lTimer = null;
+function lShow(i)
+{
+    LAD.forEach((_, j) => { const e = $('ld' + j); e.classList.toggle('on', j === i); e.classList.toggle('seen', j < i); });
+    $('lcode').innerHTML = codeBox(LAD[i][3], LAD[i][4], LAD[i][5]);
+}
+LAD.forEach((_, i) =>
+{
+    const e = $('ld' + i);
+    e.onclick = () => { clearInterval(lTimer); lShow(i); };
+    e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); clearInterval(lTimer); lShow(i); } };
+});
+$('lplay').onclick = () =>
+{
+    clearInterval(lTimer);
+    let i = 0;
+    lShow(0);
+    lTimer = setInterval(() => { if (++i >= LAD.length) { clearInterval(lTimer); return; } lShow(i); }, RM ? 400 : 1600);
+};
+lShow(3);
+
+/* ---------- kira benzetimi ---------- */
+const K = { t: 0, run: true, nextOne: 0, end: 0, on: 0, f746: false, f746Last: -1e9, sent: 0, skip: 0, exp: 0, log: [] };
+const kLog = s => { K.log.push((K.t / 1000).toFixed(2).replace('.', ',') + ' s  ' + s); K.log = K.log.slice(-5); };
+function kOne()
+{
+    K.end = K.t + 3000;
+    K.on = 1;
+    K.f746Last = K.t;
+    if (!K.f746) { K.f746 = true; kLog("'1' geldi: link_on = 1, F746 Linux yoluna geçti"); }
+}
+function kTick(dt)
+{
+    for (let s = 0; s < dt; s += 10)
+    {
+        K.t += 10;
+        if (K.run && K.t >= K.nextOne) { kOne(); K.nextOne = K.t + 1000; }
+        if (K.on && K.t >= K.end) { K.on = 0; ++K.exp; kLog('3 s doldu: lease_isr, link_on = 0'); }
+        if (K.f746 && K.t - K.f746Last > 2500) { K.f746 = false; kLog('F746 2,5 s mesaj görmedi: PC\'ye döndü'); }
+        if (K.on) { ++K.sent; } else { ++K.skip; }
+    }
+    const left = K.on ? Math.max(0, K.end - K.t) : 0;
+    $('kbar').style.width = (left / 3000 * 100) + '%';
+    $('kleft').textContent = 'kalan süre ' + (left / 1000).toFixed(2).replace('.', ',') + ' s';
+    $('klamp').classList.toggle('on', !!K.on);
+    $('kon').textContent = 'link_on = ' + K.on;
+    $('kf746').textContent = K.f746 ? 'telemetri Linux üzerinden' : 'telemetri PC\'ye doğrudan (USART1)';
+    $('ksent').textContent = K.sent;
+    $('kskip').textContent = K.skip;
+    $('kexp').textContent = K.exp;
+    $('klog').textContent = K.log.join('\n');
+}
+$('kstart').onclick = () => { if (!K.run) { K.run = true; K.nextOne = K.t; kLog('telem_udp başladı'); } };
+$('kzero').onclick = () => { if (K.run || K.on) { K.run = false; K.on = 0; K.f746 = false; kLog("'0': zamanlayıcı durdu, link_on = 0, F746 hemen PC'ye döndü"); } };
+$('kkill').onclick = () => { if (K.run) { K.run = false; kLog("kill -9: '1' kesildi"); } };
+kTick(1500);
+let kPrev = performance.now();
+setInterval(() => { const n = performance.now(); kTick(Math.min(500, Math.round((n - kPrev) / 10) * 10)); kPrev = n; }, 50);
+
+/* ---------- satır parçaları ---------- */
+const PCS = [
+    ['80', 'Merhaba ', 0], ['01', 'dünya', 0], ['02', '\\n', 1, 'ok', '"Merhaba dünya" Linux\'a gider'],
+    ['83', 'durum: ', 0], ['04', 'kayıp', 2], ['05', 'tamam\\n', 1, 'no', 'sıra 04 yerine 05: satır atılır, lost++'],
+    ['86', 'OK\\n', 1, 'ok', 'yeni 0x80\'li parça: temiz başlangıç']
+];
+let pcs = '', row = '';
+for (const p of PCS)
+{
+    row += '<span class="chip' + (p[2] === 2 ? ' lost' : '') + '">' + p[0] + ' │ ' + esc(p[1]) + '</span>';
+    if (p[2] === 1) { pcs += '<div class="chips">' + row + '<span class="' + p[3] + '">' + (p[3] === 'ok' ? '✓ ' : '✗ ') + esc(p[4]) + '</span></div>'; row = ''; }
+}
+$('pieces').innerHTML = '<h3>Üç satır, birinin parçası kayıp</h3>' + pcs + '<p style="font-size:14px;color:var(--mu);margin:8px 0 0">İlk bayt: sıra numarası (onaltılık); 80 biti satır başı.</p>';
+
+/* ---------- sayaçlar ---------- */
+const CNT = [
+    ['rx_errors', 'uart_isr', 'USART6 hat hatası: taşma, çerçeve ya da gürültü'],
+    ['bad_len', 'add_byte, give_frame', 'bozuk ya da yarım kalan çerçeve, beklenmeyen tür ya da boy'],
+    ['queue_drops', 'give_frame', 'raw_queue doluydu, telemetri mesajı kayboldu'],
+    ['piece_drops', 'give_frame', 'piece_queue doluydu; satır line_add\'de düşer'],
+    ['seq_gaps', 'check_seq', 'F746\'nın sırasında atlama: M33\'ten önce bir mesaj kaybolmuş'],
+    ['msg_count', 'main', 'paketi hazır, işlenmiş mesaj'],
+    ['line_count, rx.lost', 'line_task, line_add', 'tamamlanan satır; eksik parça yüzünden atılan satır'],
+    ['link_sent, link_skipped, link_drops', 'link_send', 'Linux\'a verildi; Linux istemiyordu; boş RPMsg tamponu yoktu'],
+    ['link_rx, link_unknown', 'on_message', 'Linux\'tan gelen mesaj; tanınmayan komut'],
+    ['link_expired', 'lease_isr', '\'1\' 3 s yenilenmedi, gönderme kapandı'],
+    ['link_state, link_error', 'link_task', 'kanal bekliyor, açık ya da kurulamadı; durduran hata kodu'],
+    ['ipcc_busy, ipcc_errors', 'ipcc_notify', 'Linux önceki zili henüz almamıştı; sürücü reddetti'],
+    ['f746_tx_count, f746_tx_cmds, f746_tx_drops', 'f746_tx.c', 'yollanan canlılık mesajı; komut çerçevesi; sıra dolu olduğu için atılan komut'],
+    ['rx_time, wake_time, proc_time, send_time', 'main', 'T2−T1, T3−T2, T4−T3, T5−T4: en az, en çok, toplam, sayı']
+];
+$('ctab').tBodies[0].innerHTML = CNT.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td><code>' + esc(r[1]) + '</code></td><td>' + esc(r[2]) + '</td></tr>').join('');
+
+/* ---------- ayarlar ---------- */
+const KC = [
+    ['CONFIG_GPIO', 'LD9 (PH6) LED\'i'],
+    ['CONFIG_SERIAL, CONFIG_UART_INTERRUPT_DRIVEN', 'USART6, baytlar kesmeyle gelir ve gider'],
+    ['CONFIG_CONSOLE=n, CONFIG_UART_CONSOLE=n', 'yazı çıktısı yok: zamanlamayı bozmasın'],
+    ['CONFIG_CRC', 'çerçevelerin ve paketin CRC-8\'i'],
+    ['CONFIG_IPM', 'IPCC posta kutusu sürücüsü'],
+    ['CONFIG_OPENAMP, CONFIG_OPENAMP_MASTER=n', 'RPMsg kütüphanesi; kanalı Linux yönetir'],
+    ['CONFIG_OPENAMP_RSC_TABLE, …NUM_RPMSG_BUFF=8', 'Linux kanalı bu tablodan öğrenir; yön başına 8 tampon, 100 Hz\'de 80 ms'],
+    ['CONFIG_HEAP_MEM_POOL_SIZE=2048', 'kütüphanenin açılışta ayırdığı bellek; yetmezse link_error = -ENOMEM']
+];
+$('kconf').tBodies[0].innerHTML = KC.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td></tr>').join('');
+$('mem').innerHTML = [
+    ['SRAM2, kod', '0x0A060000, 64 KB', '#9B88FF'],
+    ['SRAM2, veri', '0x0A070000, 64 KB', '#B8A9FF'],
+    ['DDR, paylaşılan', '0x81200000, 1 MB', '#22E4FF']
+].map(m => '<div><b>' + m[0] + '</b><span style="background:' + m[2] + ';display:inline-block;justify-self:start">' + m[1] + '</span></div>').join('');
+
+/* ---------- testler ---------- */
+const TS = [
+    ['MP257/test/linux_mesaji_test.c', 'PC birim testi: gerçek f746_tx.c, frame.c ve F746\'nın raw_link.c\'si, donanım taklidiyle', 'canlılık mesajı, çerçeveler, 1–529 karakterlik satırlar, bozuk CRC, kayıp parça, dolu sıra, 1–2000 baytlık komutlar', '<span class="ok">35/35 GEÇTİ</span>, 4.12.2026'],
+    ['packet.c ve Host', 'PC: 1000 rastgele mesaj', 'M33\'ün paketi Host\'un beklediğiyle bayt bayt aynı mı', '<span class="ok">aynı</span>, Rapor notu'],
+    ['Linux tek yol, aşama 2', 'kart, Host/kart_testi*.py', '5 dk sürekli telemetri', '<span class="ok">30.024 paket, kayıp 0</span>, 25.11.2026'],
+    ['Linux tek yol, aşama 3', 'kart, komut yüküyle 5 dk', 'kayıp ve gecikme', '<span class="ok">kayıp 0</span>; en çok 2026 µs <span class="no">2000 µs iç sınırını aştı</span>'],
+    ['T01–T08', 'kart, iki yolda', 'yarım, bozuk, yavaş tüketici, ani yük, tekrar, TX takılması, uzun koşu, IMU süresi', '<span class="ok">8/8</span> her iki yolda'],
+    ['Kira süresi', 'kart, telem_udp\'ye kill -9', 'okuyan ölünce M33 durur mu', '<span class="ok">2,01 s\'de durdu</span>'],
+    ['Zephyr derlemesi', '—', 'bu sayfa hazırlanırken derlenmedi', 'Zephyr SDK bu ortamda yok']
+];
+$('tests').tBodies[0].innerHTML = TS.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + r[3] + '</td></tr>').join('');
+
+/* ---------- kaynak ---------- */
+const ORDER = ['src/main.c', 'src/app_isr.c', 'src/app.h', 'src/rpmsg_link.c', 'src/rpmsg_link.h', 'src/f746_tx.c', 'src/f746_tx.h', 'src/frame.c', 'src/frame.h', 'src/packet.c', 'src/packet.h', 'src/line_task.c', 'src/ipcc.c', 'src/ipcc.h', 'prj.conf', OV, 'CMakeLists.txt'];
+$('files').innerHTML = ORDER.map(f => '<details data-f="' + esc(f) + '"><summary>' + esc(f.replace('boards/', '')) + ' <span style="color:var(--mu);font-weight:400">' + nLines(f) + ' satır</span></summary><div class="code"></div></details>').join('');
+for (const d of document.querySelectorAll('#files details'))
+{
+    d.addEventListener('toggle', () => { const c = d.querySelector('.code'); if (d.open && !c.innerHTML) { c.innerHTML = codeBox(d.dataset.f); } });
+}
+}
+</script>
+</body>
+</html>
