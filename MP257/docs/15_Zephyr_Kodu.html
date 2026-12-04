@@ -3,170 +3,430 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>M33 Zephyr Kodu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE  teknik anlatım: sakin, yoğun, her iddia koda ya da ölçüme bağlı
-   IDEA   kartın kendi sinyal yolu: veri sayfasındaki blok diyagram, üstünde gezen bir paket
-   PICTURE F746 → USART6 → kesme → kuyruk → thread → paylaşılan bellek → Linux; adım adım ilerleyen jeton ve yanında kod
-   COLOUR mürekkep #0B0F1A bant, kâğıt zemin; lime yukarı veri, camgöbeği aşağı komut, macenta kayıp, amber zaman, mor Zephyr
+/* VOICE  teknik anlatım, açık ve sakin; renk yalnız işaret için
+   IDEA   bir veri sayfası: önce parça listesi (Zephyr nesneleri), sonra parçaların görevi, sonra bağlantı şeması
+   PICTURE nesne haritası (dört grup), çekirdek nesnelerinin küçük canlı çizimleri, adım adım gezen paketli blok diyagram
+   COLOUR beyaz zemin, soluk bantlar; mor Zephyr, yeşil yukarı veri, camgöbeği aşağı komut, amber zaman, kırmızı kayıp
    TYPE   IBM Plex Sans + JetBrains Mono (proje belgeleriyle aynı)
-   LAYOUT başlık üstte, diyagram tam genişlik, altında adım metni ile kod yan yana; telefonda diyagram yana kayar, metin ve kod alt alta */
-:root{color-scheme:light dark;
---bg:light-dark(#FAFAF7,#0E1320);--bg2:light-dark(#F0F1EA,#131B2C);--card:light-dark(#fff,#151D2E);--line:light-dark(#DFE2D8,#2A3650);
---ink:light-dark(#14171F,#EEF2F8);--mu:light-dark(#565E6E,#A6B1C4);
---up:light-dark(#3D6900,#A8D84A);--down:light-dark(#006B7A,#22E4FF);--bad:light-dark(#B0003A,#FF5C7A);--time:light-dark(#7E5200,#FFC21A);--zep:light-dark(#4B2FD1,#9B88FF);
---upbg:light-dark(#EAF4D6,#1E2A12);--downbg:light-dark(#DDF4F7,#0E2A31);--zepbg:light-dark(#EEEAFE,#1C1838);--badbg:light-dark(#FDE6EC,#3A1420);
---code:#070A12;--codet:#E6EDF3;
+   LAYOUT başlık ve nesne haritası üstte; bölümler sırayla; telefonda her şey tek sütun, diyagram yana kayar */
+:root{color-scheme:light;
+--bg:#FFFFFF;--bg2:#F6F7F2;--card:#FFFFFF;--line:#E1E4DA;--ink:#15181F;--mu:#5A6272;
+--up:#4A7A00;--upbg:#EEF6DC;--down:#00788A;--downbg:#E1F4F7;--zep:#5B3FD9;--zepbg:#F1EDFF;--time:#8A5A00;--timebg:#FFF3D6;--bad:#B4103F;--badbg:#FDE7ED;
+--code:#F7F8FA;--codet:#1F2430;
 --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin:0 auto}
-.hero{color-scheme:dark;background:#0B0F1A;color:var(--ink)}
+.hero{background:var(--zepbg)}
 .alt{background:var(--bg2)}
-h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+.part{padding-block:14px}
+.part{background:#E9E4FF;color:var(--zep);font:700 15px var(--sans)}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
-h3{font-size:18px;margin:0 0 6px}
-p{margin:0 0 12px;max-width:70ch}
-.lede{font-size:17px;color:var(--mu);max-width:72ch}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:17px;color:var(--mu);max-width:74ch}
 .lede b{color:var(--ink)}
 code,.m{font-family:var(--mono);font-size:.9em}
 code{overflow-wrap:anywhere}
-.nw{white-space:nowrap}
-a{color:var(--down)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px 28px;margin:22px 0 26px;border-top:1px solid var(--line);padding-top:14px}
-.figs b{display:block;font:700 clamp(24px,3vw,32px)/1.1 var(--sans)}
+a{color:var(--zep)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px 28px;margin:22px 0 24px;border-top:1px solid #D9D2FA;padding-top:14px}
+.figs b{display:block;font:700 clamp(24px,3vw,30px)/1.1 var(--sans);color:var(--zep)}
 .figs span{font-size:14px;color:var(--mu)}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.map>div{background:#fff;border:1px solid #D9D2FA;border-radius:14px;padding:12px 14px}
+.map h3{font-size:15px;margin-bottom:8px}
+.map a{display:inline-block;font:600 13px var(--mono);text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:0 4px 6px 0}
+.map a:hover,.map a:focus-visible{border-color:var(--zep);color:var(--zep)}
 .scroll{overflow-x:auto}
-nav.toc{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav.toc{display:flex;gap:6px;padding:10px max(5vw,16px);background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 nav.toc a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;background:var(--bg2)}
-nav.toc a:hover,nav.toc a:focus-visible{background:var(--zepbg);color:var(--zep)}
+nav.toc a.k{background:var(--zepbg);color:var(--zep);font-weight:600}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--zep);color:#fff}
 @media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+button{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mu)}
+button:focus-visible,a:focus-visible,li:focus-visible{outline:3px solid var(--zep);outline-offset:2px}
+button[aria-pressed=true]{background:var(--zep);color:#fff;border-color:var(--zep)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* nesne kartları */
+.grp{margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grp h3{font-size:20px;margin:0}
+.grp span{color:var(--mu);font-size:15px}
+.objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.obj{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column}
+.obj h3 code{font-size:16px;color:var(--zep)}
+.obj p{font-size:15.5px}
+.obj dl{margin:4px 0 10px;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:6px 10px;font-size:15px}
+.obj dt{color:var(--mu);font-weight:600}
+.obj dd{margin:0}
+.obj dd code{background:var(--bg2);border-radius:4px;padding:0 3px}
+.obj .to{margin-top:auto;font-size:14px;font-weight:600;text-decoration:none}
+.obj .to:hover{text-decoration:underline}
+.viz{height:76px;border-radius:10px;background:var(--bg2);margin-bottom:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;font:600 12.5px var(--mono);color:var(--ink)}
+.v-thr span{padding:6px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);animation:9s step-end infinite}
+.v-thr .r0{animation-name:thr0}.v-thr .r1{animation-name:thr1}.v-thr .r2{animation-name:thr2}
+@keyframes thr0{0%{background:#fff}25%{background:#B9DC7A}45%{background:#fff}}
+@keyframes thr1{0%{background:#fff}60%{background:#8FDCE5}80%{background:#fff}}
+@keyframes thr2{0%{background:#C9BEFB}25%{background:#fff}45%{background:#C9BEFB}60%{background:#fff}80%{background:#C9BEFB}}
+.v-q .slots{display:flex;gap:3px}
+.v-q .slots i{width:16px;height:24px;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.v-q .slots i.f{background:#B9DC7A}
+.v-q .mv{position:absolute;top:50%;left:14%;width:14px;height:14px;margin-top:-7px;border-radius:3px;background:var(--up);animation:qmove 3.2s ease-in-out infinite}
+@keyframes qmove{0%{left:16%;opacity:0}10%{opacity:1}40%,60%{left:48%;opacity:1}90%{left:80%;opacity:1}100%{left:80%;opacity:0}}
+.v-sem .cnt{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--zep);font:700 22px var(--mono);color:var(--zep)}
+.v-sem .cnt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;animation:4s step-end infinite}
+.v-sem .c0{animation-name:s0}.v-sem .c1{animation-name:s1}
+@keyframes s0{0%{opacity:1}30%{opacity:0}70%{opacity:1}}
+@keyframes s1{0%{opacity:0}30%{opacity:1}70%{opacity:0}}
+.v-sem .g{animation:sg 4s step-end infinite}.v-sem .t{animation:st 4s step-end infinite}
+@keyframes sg{0%{color:var(--mu)}25%{color:var(--up)}40%{color:var(--mu)}}
+@keyframes st{0%{color:var(--mu)}65%{color:var(--down)}80%{color:var(--mu)}}
+.v-tim .bar{width:55%;height:16px;border-radius:8px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.v-tim .bar i{display:block;height:100%;background:var(--time);animation:tdrain 3s linear infinite}
+@keyframes tdrain{0%{width:100%}100%{width:0}}
+.v-tim b{animation:tfire 3s step-end infinite}
+@keyframes tfire{0%{color:var(--mu)}92%{color:var(--bad)}}
+.v-ring svg{width:58px;height:58px}
+.v-ring .arc{transform-origin:29px 29px;animation:rot 4s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* kullanım kartları */
+.use{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.use h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.use h3 code{font-size:16px}
+.use dl{margin:8px 0 6px;display:grid;grid-template-columns:7em minmax(0,1fr);gap:5px 10px;font-size:15px}
+.use dt{color:var(--mu);font-weight:600}
+.use dd{margin:0}
+.use details{margin:8px 0 0}
+.tag{display:inline-block;font:600 12.5px var(--sans);padding:2px 8px;border-radius:999px;white-space:nowrap;text-decoration:none}
+.t-isr{background:var(--badbg);color:var(--bad)}.t-th{background:var(--zepbg);color:var(--zep)}.t-obj{background:var(--upbg);color:var(--up)}.t-drv{background:var(--downbg);color:var(--down)}.t-lib{background:var(--timebg);color:var(--time)}
 /* diyagram */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-button{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mu)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--zep);outline-offset:2px}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dwrap{overflow-x:auto;border-radius:16px;background:#0F1626;border:1px solid var(--line);padding:14px}
+.dwrap{overflow-x:auto;border-radius:16px;background:#FBFBF8;border:1px solid var(--line);padding:14px}
 .dia{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(58px,auto));gap:10px 16px;min-width:900px}
 .zone{border-radius:12px;z-index:0}
-.zh{font:600 13px var(--sans);color:var(--mu);align-self:end;z-index:1;padding:0 4px}
-.st{position:relative;z-index:2;border-radius:10px;padding:8px 10px;background:#17203A;border:1px solid #2A3650;display:flex;flex-direction:column;justify-content:center;transition:background .3s,border-color .3s,opacity .3s,transform .3s}
-.st b{font:600 13px var(--mono);color:#EEF2F8;overflow-wrap:anywhere}
-.st small{font-size:12.5px;color:#A6B1C4;line-height:1.35}
-.st.dim{opacity:.38}
-.st.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 22%,#17203A);transform:scale(1.03)}
-.st.on small{color:#EEF2F8}
-.wire{background:repeating-linear-gradient(90deg,#17203A 0 8px,#1B2644 8px 16px)}
+.zh{font:600 13px var(--sans);color:var(--mu);align-self:end;z-index:1;padding:0 6px}
+.st{position:relative;z-index:2;border-radius:10px;padding:8px 10px;background:#fff;border:1px solid #D5DAE3;display:flex;flex-direction:column;justify-content:center;transition:background .3s,border-color .3s,opacity .3s,transform .3s}
+.st b{font:600 13px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.st small{font-size:12.5px;color:var(--mu);line-height:1.35}
+.st.dim{opacity:.45}
+.st.on{border:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 14%,#fff);transform:scale(1.03)}
+.wire{background:repeating-linear-gradient(90deg,#fff 0 8px,#F1F3F6 8px 16px)}
 svg.ov{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
-.tok{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 5px color-mix(in srgb,var(--rc) 30%,transparent);z-index:3;pointer-events:none}
+.tok{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 5px color-mix(in srgb,var(--rc) 25%,transparent);z-index:3;pointer-events:none}
 .player{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;margin-top:16px}
-.stepbox{background:#131B2C;border:1px solid #26324A;border-radius:14px;padding:18px}
+.stepbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
 .stepn{font:600 14px var(--sans);color:var(--rc)}
-.stepbox h3{font-size:21px;margin:6px 0 8px;line-height:1.2}
-.stepbox p{color:#D5DCE8}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stepbox h3{font-size:21px;margin:6px 0 8px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.dots i{width:10px;height:10px;border-radius:50%;background:#2A3650}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--rc)}
 /* kod */
-.code{background:var(--code);color:var(--codet);border-radius:12px;border:1px solid #1D2638;overflow:hidden}
-.codeh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid #1D2638;font:600 13px var(--mono);color:#A6B1C4}
-.codeh button{min-height:34px;font-size:13px;padding:0 12px;background:#131B2C;color:#E6EDF3;border-color:#2A3650}
-pre{margin:0;padding:12px 0;overflow-x:auto;font:13px/1.55 var(--mono);tab-size:4}
+.code{background:var(--code);color:var(--codet);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.code+.code{margin-top:8px}
+.codeh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font:600 13px var(--mono);color:var(--mu);background:#fff}
+.codeh button{min-height:34px;font-size:13px;padding:0 12px}
+pre{margin:0;padding:10px 0;overflow-x:auto;font:13px/1.55 var(--mono);tab-size:4}
 pre .r{display:block;padding:0 14px 0 0;white-space:pre}
-pre .n{display:inline-block;width:3.6em;padding-right:1em;text-align:right;color:#4E5B75;user-select:none}
-.cm{color:#7F8EA8;font-style:italic}.kw{color:#C792EA}.st2{color:#C3E88D}.nu{color:#F78C6C}.pp{color:#89DDFF}.mc{color:#FFCB6B}.fn{color:#82AAFF}
+pre .n{display:inline-block;width:3.6em;padding-right:1em;text-align:right;color:#A0A7B4;user-select:none}
+.cm{color:#6A737D;font-style:italic}.kw{color:#8A2BB9}.st2{color:#2E7D32}.nu{color:#B3541E}.pp{color:#0B6FA4}.mc{color:#946200}.fn{color:#1F5FBF}
 /* genel */
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-table{border-collapse:collapse;width:100%;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mu);font-weight:600}
+th{font-size:13px;color:var(--mu);font-weight:600;background:var(--bg2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tag{display:inline-block;font:600 12.5px var(--sans);padding:2px 8px;border-radius:999px;white-space:nowrap}
-.t-isr{background:var(--badbg);color:var(--bad)}.t-th{background:var(--zepbg);color:var(--zep)}.t-pure{background:var(--upbg);color:var(--up)}.t-cfg{background:var(--downbg);color:var(--down)}
-.note{border-left:4px solid var(--time);background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
-.note.bad{border-color:var(--bad)}
-/* öncelik şeridi */
+.note{border-left:4px solid var(--time);background:var(--timebg);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.note.bad{border-color:var(--bad);background:var(--badbg)}
 .lanes{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;align-items:center}
 .lanes .lb{font:600 14px var(--mono);white-space:nowrap}
 .lanes .lb small{display:block;font:400 12.5px var(--sans);color:var(--mu)}
-.lane{position:relative;height:38px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.blk{position:absolute;top:4px;bottom:4px;border-radius:5px;font:600 12.5px var(--sans);color:#0B0F1A;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.lane{position:relative;height:38px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:5px;font:600 12.5px var(--sans);color:#15181F;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .ph{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);z-index:2}
-.lanewrap{position:relative}
-/* çerçeve makinesi */
 .fsm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.fsm div{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:var(--card);transition:all .25s}
+.fsm div{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:#fff;transition:all .25s}
 .fsm div b{display:block;font:600 13px var(--mono);overflow-wrap:anywhere}
 .fsm div small{font-size:13px;color:var(--mu)}
 .fsm div.on{border-color:var(--zep);background:var(--zepbg);transform:translateY(-3px)}
 .tape{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
-.by{font:600 13px var(--mono);min-width:2.6em;text-align:center;padding:6px 4px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);line-height:1.15}
+.by{font:600 13px var(--mono);min-width:2.6em;text-align:center;padding:6px 4px;border-radius:7px;background:#fff;border:1px solid var(--line);line-height:1.15}
 .by small{display:block;font:400 11px var(--sans);color:var(--mu)}
 .by.done{opacity:.45}.by.cur{background:var(--zep);color:#fff;border-color:var(--zep);opacity:1}.by.cur small{color:#fff}
 .by.gap{background:var(--badbg);color:var(--bad)}
 .cnts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
 .cnts b{font:700 20px var(--mono)}
-.log{font:13px/1.5 var(--mono);background:var(--code);color:var(--codet);border-radius:10px;padding:10px 12px;min-height:9.5em;white-space:pre-wrap}
-select{font:15px var(--sans);min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-/* paket */
+.log{font:13px/1.5 var(--mono);background:var(--code);color:var(--codet);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:9.5em;white-space:pre-wrap}
+select{font:15px var(--sans);min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .pkt{display:grid;grid-template-columns:repeat(35,minmax(0,1fr));gap:3px;margin:12px 0}
-.pb{font:600 11px var(--mono);text-align:center;padding:8px 0;border-radius:4px;color:#0B0F1A;transition:opacity .2s,transform .2s}
+.pb{font:600 11px var(--mono);text-align:center;padding:8px 0;border-radius:4px;color:#15181F;transition:opacity .2s,transform .2s}
 .pb.off{opacity:.12;transform:translateY(6px)}
 @media(max-width:760px){.pkt{grid-template-columns:repeat(12,minmax(0,1fr))}.pb{font-size:12px}}
 .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 18px;font-size:15px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-/* süre çubukları */
 .bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 12px;align-items:center}
-.bar{height:22px;border-radius:5px;background:var(--time);min-width:3px}
+.bar{height:22px;border-radius:5px;background:#E8B84A;min-width:3px}
 .bars .v{font:600 15px var(--mono);white-space:nowrap;text-align:right}
-/* kira */
 .lease{height:26px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.lease i{display:block;height:100%;background:var(--up);width:0}
+.lease i{display:block;height:100%;background:#9BCB4A;width:0}
 .lamp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:var(--bad)}
-.lamp.on{background:var(--up)}
-/* sıra */
+.lamp.on{background:#5E9A00}
 .ladder{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.ladder li{display:grid;grid-template-columns:minmax(0,1fr) 5em minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);transition:all .3s;opacity:.55}
+.ladder li{display:grid;grid-template-columns:minmax(0,1fr) 5em minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);transition:all .3s;opacity:.55;cursor:pointer}
 .ladder li.on{opacity:1;border-color:var(--zep);background:var(--zepbg)}
 .ladder li.seen{opacity:1}
 .ladder .ar{font:700 15px var(--mono);text-align:center;color:var(--zep)}
 .ladder .r2{text-align:right}
 .mem{display:grid;gap:8px}
 .mem div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
-.mem span{display:block;height:30px;border-radius:6px;padding:0 8px;font:600 12.5px/30px var(--mono);color:#0B0F1A;white-space:nowrap;overflow:hidden}
+.mem span{display:inline-block;justify-self:start;height:30px;border-radius:6px;padding:0 10px;font:600 12.5px/30px var(--mono);color:#15181F;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-.chip{font:600 13px var(--mono);padding:6px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);white-space:pre}
+.chip{font:600 13px var(--mono);padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--line);white-space:pre}
 .chip.lost{border-style:dashed;color:var(--bad);border-color:var(--bad)}
 .ok{color:var(--up);font-weight:700}.no{color:var(--bad);font-weight:700}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
-summary{cursor:pointer;padding:12px 16px;font:600 15px var(--mono);min-height:44px;overflow-wrap:anywhere}
-details .code{border-radius:0 0 12px 12px}
-@media(max-width:900px){.player,.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.fsm{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:5.6em minmax(0,1fr)}.ladder li{grid-template-columns:minmax(0,1fr) 3em minmax(0,1fr);font-size:14px}.bars{grid-template-columns:max-content minmax(0,1fr)}.bars .v{grid-column:2;text-align:left}.mem div{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mu);text-align:left;flex:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+summary{cursor:pointer;padding:10px 14px;font:600 15px var(--sans);min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+#files summary{font-family:var(--mono)}
+details>.codes{padding:0 8px 8px}
+@media(max-width:900px){.player,.grid2{grid-template-columns:minmax(0,1fr)}.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.fsm{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:5.6em minmax(0,1fr)}.ladder li{grid-template-columns:minmax(0,1fr) 3em minmax(0,1fr);font-size:14px}.bars{grid-template-columns:max-content minmax(0,1fr)}.bars .v{grid-column:2;text-align:left}.mem div{grid-template-columns:minmax(0,1fr)}.obj dl,.use dl{grid-template-columns:minmax(0,1fr)}.obj dt,.use dt{margin-top:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mu);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band hero" id="yolculuk">
+<header class="band hero">
 <div class="in">
-<h1>M33'teki Zephyr: F746 ile Linux arasındaki köprü</h1>
-<p class="lede">STM32MP257'nin <b>Cortex-M33</b> çekirdeğinde Zephyr 4.5.0 ile çalışan küçük bir uygulama. F746'dan USART6 ile gelen <b>23 baytlık ham IMU mesajını</b> 35 baytlık <b>TELEM paketine</b> çevirir ve RPMsg ile aynı çipteki <b>Linux'a (Cortex-A35)</b> verir. Ters yönde Linux'un komutlarını F746'ya taşır. Hiçbir yerde yoklama ya da gecikme döngüsü yok: her şey kesme, kuyruk, semafor ve zamanlayıcıyla yürür.</p>
+<h1>M33'teki Zephyr kodu: nesneler, görevleri ve bağlantıları</h1>
+<p class="lede">STM32MP257'nin <b>Cortex-M33</b> çekirdeğinde Zephyr 4.5.0 ile çalışan küçük bir köprü. F746'dan USART6 ile gelen <b>23 baytlık ham IMU mesajını</b> 35 baytlık <b>TELEM paketine</b> çevirir ve RPMsg ile aynı çipteki <b>Linux'a (Cortex-A35)</b> verir; ters yönde Linux'un komutlarını F746'ya taşır. Hiçbir yerde yoklama ya da gecikme döngüsü yok: her şey kesme, kuyruk, semafor ve zamanlayıcıyla yürür.</p>
 <div class="figs">
 <div><b>3&nbsp;thread</b><span>main 0, link 5, line 6</span></div>
 <div><b>4&nbsp;kesme kaynağı</b><span>USART6 RX ve TX, IPCC, k_timer</span></div>
 <div><b>586&nbsp;µs</b><span>T1 → T5 ortalaması, kartta</span></div>
 <div><b>0&nbsp;kayıp</b><span>5 dk, 30.024 paket, kartta</span></div>
 </div>
+<div class="map" aria-label="Kullanılan Zephyr nesneleri">
+<div><h3>Çekirdek nesneleri</h3><a href="#o-thread">thread</a><a href="#o-msgq">k_msgq</a><a href="#o-sem">k_sem</a><a href="#o-timer">k_timer</a><a href="#o-ring">ring_buf</a><a href="#o-time">zaman ve bekleme</a><a href="#o-panic">k_panic</a></div>
+<div><h3>Sürücüler</h3><a href="#o-dt">devicetree, device</a><a href="#o-gpio">GPIO</a><a href="#o-uart">UART</a><a href="#o-ipm">IPM</a></div>
+<div><h3>Kütüphaneler</h3><a href="#o-amp">OpenAMP, libmetal</a><a href="#o-rsc">resource table</a><a href="#o-util">crc8, byteorder</a><a href="#o-heap">sistem yığını</a></div>
+<div><h3>Yapılandırma</h3><a href="#o-kconfig">Kconfig</a><a href="#o-overlay">overlay</a><a href="#o-cmake">CMake</a></div>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Bölümler">
+<a class="k" href="#nesneler">Zephyr nesneleri</a><a class="k" href="#kullanim">Projede ne için</a><a class="k" href="#baglantilar">Bağlantılar</a><a href="#dosyalar">Dosyalar</a><a href="#zamanlama">Zamanlama</a><a href="#cerceve">Çerçeve</a><a href="#paket">Paket</a><a href="#sureler">Süreler</a><a href="#kanal">Linux kanalı</a><a href="#kira">Kira süresi</a><a href="#asagi">Aşağı yön</a><a href="#satirlar">Satırlar</a><a href="#sayaclar">Sayaçlar</a><a href="#ayarlar">Ayarlar</a><a href="#testler">Testler</a><a href="#kaynak">Kaynak</a>
+</nav>
+
+<section class="band" id="nesneler"><div class="in">
+<h2>Kullanılan Zephyr nesneleri</h2>
+<p class="lede">Kodda geçen her Zephyr parçası, önce genel hâliyle: ne olduğu, kodda hangi çağrılarla kullanıldığı, uyulması gereken kural ve F746'daki FreeRTOS'ta neye karşılık geldiği. Bu projede ne iş yaptıkları bir sonraki bölümde. İki fark baştan bilinmeli: Zephyr'de <b>küçük öncelik sayısı daha önceliklidir</b> ve yığın boyu <b>bayt</b> ile verilir; FreeRTOS'ta ikisi de tersi.</p>
+
+<div class="grp"><h3>Çekirdek nesneleri</h3><span>zamanlayıcı (scheduler) ve iletişim</span></div>
+<div class="objs">
+<article class="obj" id="o-thread">
+<div class="viz v-thr" aria-hidden="true"><span class="r0">main 0</span><span class="r1">link 5</span><span class="r2">line 6</span></div>
+<h3><code>Thread</code>: iş parçacığı</h3>
+<p>Kendi yığını ve önceliği olan, çekirdeğin çalıştırdığı iş. Hazır olanlardan önceliği en yüksek olan çalışır; daha öncelikli biri hazır olunca çalışanı hemen keser. Çizimde renkli kutu o an çalışanı gösterir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>K_THREAD_DEFINE</code>, <code>main()</code>, <code>ARG_UNUSED</code></dd>
+<dt>Kural</dt><dd><code>K_THREAD_DEFINE(ad, yığın, işlev, p1, p2, p3, öncelik, seçenek, gecikme)</code> thread'i derleme anında yaratır; gecikme 0 ise açılışta başlar. 0 ve üstü öncelikler kesilebilir, negatifler kesilemez. <code>main()</code> çekirdeğin açtığı thread'dir, önceliği varsayılan 0. İşlev üç parametre alır; kullanılmayanlar <code>ARG_UNUSED</code> ile işaretlenir.</dd>
+<dt>FreeRTOS</dt><dd><code>xTaskCreate</code>; öncelik sırası ters, yığın word</dd>
+</dl>
+<a class="to" href="#k-main">Projede: main, link_task, line_task →</a>
+</article>
+<article class="obj" id="o-msgq">
+<div class="viz v-q" aria-hidden="true"><span>gönderen</span><span class="slots"><i class="f"></i><i class="f"></i><i></i><i></i></span><span>alan</span><b class="mv"></b></div>
+<h3><code>k_msgq</code>: mesaj kuyruğu</h3>
+<p>Sabit boylu mesajların halka kuyruğu. Mesaj <b>değerle kopyalanır</b>: gönderen kendi değişkenini hemen yeniden kullanabilir. Bekleyen bir alıcı varsa mesaj doğrudan ona verilir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>K_MSGQ_DEFINE</code>, <code>k_msgq_put</code>, <code>k_msgq_get</code>, <code>struct k_msgq</code></dd>
+<dt>Kural</dt><dd><code>K_MSGQ_DEFINE(ad, mesaj boyu, mesaj sayısı, hizalama)</code>. Kesmeden yalnız <code>K_NO_WAIT</code> ile <code>put</code>; kuyruk doluysa hata döner, mesaj kuyruğa girmez. <code>get</code> beklerken thread uyur, işlemci boşa dönmez.</dd>
+<dt>FreeRTOS</dt><dd><code>xQueueSendFromISR</code>, <code>xQueueReceive</code></dd>
+</dl>
+<a class="to" href="#k-rawq">Projede: raw_queue, piece_queue →</a>
+</article>
+<article class="obj" id="o-sem">
+<div class="viz v-sem" aria-hidden="true"><span class="g">give ▸</span><b class="cnt"><em class="c0">0</em><em class="c1">1</em></b><span class="t">▸ take</span></div>
+<h3><code>k_sem</code>: semafor</h3>
+<p>Bir sayaç ve üst sınırı. <code>give</code> sayacı bir artırır (sınırdaysa değişmez), <code>take</code> sayaç sıfırsa bekler, değilse bir azaltıp devam eder. "Bir şey oldu" haberini kesmeden thread'e taşımanın en hafif yolu.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>K_SEM_DEFINE</code>, <code>k_sem_give</code>, <code>k_sem_take</code>, <code>struct k_sem</code></dd>
+<dt>Kural</dt><dd><code>K_SEM_DEFINE(ad, başlangıç, sınır)</code>. <code>give</code> kesmeden çağrılabilir. Sınır 1 ise üst üste gelen haberler tek uyanışa toplanır; alıcı uyandığında birikmiş işin hepsini yapmalıdır.</dd>
+<dt>FreeRTOS</dt><dd>sayan semafor, <code>xSemaphoreGiveFromISR</code>; ya da task notification</dd>
+</dl>
+<a class="to" href="#k-sem">Projede: ipcc_sem →</a>
+</article>
+<article class="obj" id="o-timer">
+<div class="viz v-tim" aria-hidden="true"><span class="bar"><i></i></span><b>dolunca işlev</b></div>
+<h3><code>k_timer</code>: zamanlayıcı</h3>
+<p>Çekirdeğin sistem saatiyle saydığı süre. Süre dolunca verilen işlev çağrılır. Yeniden başlatılırsa sayım baştan başlar; bu, "son haberden bu yana geçen süre" için birebir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>K_TIMER_DEFINE</code>, <code>k_timer_start</code>, <code>k_timer_stop</code>, <code>K_MSEC</code>, <code>struct k_timer</code></dd>
+<dt>Kural</dt><dd><code>K_TIMER_DEFINE(ad, dolunca, durunca)</code>. <code>k_timer_start(t, süre, periyot)</code>: periyot <code>K_NO_WAIT</code> ise tek sefer. Dolunca işlevi <b>kesme bağlamında</b> çalışır: beklemez, kısa tutulur.</dd>
+<dt>FreeRTOS</dt><dd><code>xTimer</code>; ama orada işlev timer task'ında çalışır</dd>
+</dl>
+<a class="to" href="#k-lease">Projede: lease_timer →</a>
+</article>
+<article class="obj" id="o-ring">
+<div class="viz v-ring" aria-hidden="true"><span>yazan</span><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="22" fill="none" stroke="#E1E4DA" stroke-width="9"/><circle class="arc" cx="29" cy="29" r="22" fill="none" stroke="#9B88FF" stroke-width="9" stroke-dasharray="50 89"/></svg><span>okuyan</span></div>
+<h3><code>ring_buf</code>: bayt halka tamponu</h3>
+<p>Belleği sabit bir bayt halkası. Yazan sona ekler, okuyan baştan alır; dolu kısım halkada döner. İçinde kilit ve bekleme yoktur, yalnız kopyalar.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>RING_BUF_DECLARE</code>, <code>ring_buf_put</code>, <code>ring_buf_get</code>, <code>ring_buf_space_get</code></dd>
+<dt>Kural</dt><dd><code>put</code> sığdığı kadarını yazar ve kaç bayt yazdığını döndürür; <code>get</code> en çok istenen kadarını okur. Kimin yazıp kimin okuduğu kullanan kodda belirlenir; beklemek gerekiyorsa ayrıca semafor gerekir.</dd>
+<dt>FreeRTOS</dt><dd><code>StreamBuffer</code>; o beklemeyi de yapar</dd>
+</dl>
+<a class="to" href="#k-ring">Projede: cmd_ring →</a>
+</article>
+<article class="obj" id="o-time">
+<div class="viz" aria-hidden="true"><span>K_NO_WAIT → hemen döner</span><span>K_FOREVER → olay gelene dek uyur</span></div>
+<h3>Zaman ve bekleme</h3>
+<p>Bekleyebilen her çağrı bir süre alır. Ayrıca işlemcinin çevrim sayacı, tick'ten çok daha ince ölçüm verir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>K_NO_WAIT</code>, <code>K_FOREVER</code>, <code>K_MSEC</code>, <code>k_cycle_get_32</code>, <code>k_cyc_to_us_floor32</code>, <code>k_us_to_cyc_floor32</code></dd>
+<dt>Kural</dt><dd><code>k_cycle_get_32</code> 32 bitlik donanım sayacıdır ve taşar; süre her zaman <code>(uint32_t)(sonra − önce)</code> farkıyla alınır. Çeviri işlevleri çevrimi µs'ye, µs'yi çevrime çevirir.</dd>
+<dt>FreeRTOS</dt><dd><code>0</code>, <code>portMAX_DELAY</code>, <code>pdMS_TO_TICKS</code>; DWT <code>CYCCNT</code></dd>
+</dl>
+<a class="to" href="#k-cyc">Projede: T1–T5 damgaları →</a>
+</article>
+<article class="obj" id="o-panic">
+<h3><code>k_panic</code>: ölümcül hata</h3>
+<p>Çekirdeğin hata işleyicisini çağırır ve sistemi durdurur. Çalışırken beklenen hatalar için değil, "bu olamaz" denen yerler içindir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>k_panic</code></dd>
+<dt>Kural</dt><dd>Beklenen, sayılabilir hata (dolu kuyruk, bozuk çerçeve) sayaçla geçilir; yalnız devam etmenin anlamsız olduğu durum <code>k_panic</code> olur.</dd>
+<dt>FreeRTOS</dt><dd><code>configASSERT</code>, <code>fatal()</code></dd>
+</dl>
+<a class="to" href="#k-panic">Projede: açılış denetimleri →</a>
+</article>
+</div>
+
+<div class="grp"><h3>Sürücüler</h3><span>donanıma Zephyr'in sürücü modeliyle erişim</span></div>
+<div class="objs">
+<article class="obj" id="o-dt">
+<h3>Devicetree ve <code>struct device</code></h3>
+<p>Kartın donanımı bir devicetree dosyasında tanımlıdır; uygulama <code>.overlay</code> ile üstüne yazar. Makrolar derleme anında çözülür ve bir düğümden sürücü nesnesine işaretçi verir. Sürücüler açılışta, uygulamadan önce kurulur.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>DEVICE_DT_GET</code>, <code>DT_NODELABEL</code>, <code>DT_ALIAS</code>, <code>DT_CHOSEN</code>, <code>DT_REG_ADDR</code>, <code>DT_REG_SIZE</code>, <code>device_is_ready</code></dd>
+<dt>Kural</dt><dd>Düğüm etiketle (<code>usart6</code>), takma adla (<code>led0</code>) ya da <code>chosen</code> girdisiyle (<code>zephyr_ipc</code>) bulunur. Sürücü kurulamamış olabilir: kullanmadan önce <code>device_is_ready</code>.</dd>
+<dt>CubeMX</dt><dd><code>huart6</code> gibi handle'lar ve <code>MX_*_Init</code></dd>
+</dl>
+<a class="to" href="#k-uart">Projede: usart6, led, IPCC, paylaşılan bellek →</a>
+</article>
+<article class="obj" id="o-gpio">
+<h3>GPIO</h3>
+<p>Port, pin ve bayrakları tek yapıda tutan <code>struct gpio_dt_spec</code> ile pine erişim. Aktif seviye devicetree'de yazılıdır; kod yalnız "aktif / pasif" der.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>GPIO_DT_SPEC_GET</code>, <code>gpio_dt_spec</code>, <code>gpio_is_ready_dt</code>, <code>gpio_pin_configure_dt</code>, <code>GPIO_OUTPUT_INACTIVE</code>, <code>gpio_pin_toggle_dt</code></dd>
+<dt>Kural</dt><dd><code>GPIO_OUTPUT_INACTIVE</code>: çıkış, başlangıçta pasif. Her çağrı hata kodu döndürür.</dd>
+<dt>HAL</dt><dd><code>HAL_GPIO_Init</code>, <code>HAL_GPIO_TogglePin</code></dd>
+</dl>
+<a class="to" href="#k-led">Projede: LD9 →</a>
+</article>
+<article class="obj" id="o-uart">
+<h3>UART, kesme güdümlü API</h3>
+<p><code>CONFIG_UART_INTERRUPT_DRIVEN</code> ile açılır. Bir UART'ın bütün kesmeleri için <b>tek callback</b> vardır; callback hangi olayın hazır olduğunu sorup FIFO'yu kendisi okur ya da doldurur.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>uart_irq_callback_user_data_set</code>, <code>uart_irq_rx_enable</code>, <code>uart_irq_err_enable</code>, <code>uart_irq_update</code>, <code>uart_err_check</code>, <code>uart_irq_rx_ready</code>, <code>uart_fifo_read</code>, <code>uart_irq_tx_ready</code>, <code>uart_fifo_fill</code>, <code>uart_irq_tx_enable</code>, <code>uart_irq_tx_disable</code></dd>
+<dt>Kural</dt><dd>Callback'te önce <code>uart_irq_update</code>. <code>uart_fifo_read</code> / <code>uart_fifo_fill</code> yalnız callback içinde; <code>fill</code> sığanı yazıp sayısını döndürür. TX kesmesi FIFO'da yer oldukça gelir: yollanacak iş bitince <code>uart_irq_tx_disable</code>. <code>uart_err_check</code> taşma, çerçeve, gürültü hatalarını bildirir.</dd>
+<dt>HAL</dt><dd><code>HAL_UART_Receive_IT</code> ve <code>HAL_UART_*Callback</code></dd>
+</dl>
+<a class="to" href="#k-uart">Projede: usart6 →</a>
+</article>
+<article class="obj" id="o-ipm">
+<h3>IPM: işlemciler arası posta kutusu</h3>
+<p>İki çekirdeğin birbirine kesme göndermesini sağlayan sürücü; STM32MP2'de donanımı IPCC. Karşı tarafın "zilini çalar"; karşıdan gelen zilde kayıtlı callback kesme bağlamında çağrılır.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>ipm_register_callback</code>, <code>ipm_set_enabled</code>, <code>ipm_send</code></dd>
+<dt>Kural</dt><dd><code>ipm_send(aygıt, bekle, kanal, veri, boy)</code>; burada veri yok, yalnız zil. Koddaki yoruma göre <code>ipm_send</code> dolu kanalda boş döner; bu yüzden kod önce ST'nin LL makrosuyla (<code>LL_C2_IPCC_IsActiveFlag_CHx</code>, <code>LL_IPCC_CHANNEL_1</code>) kanala bakar.</dd>
+<dt>FreeRTOS</dt><dd>karşılığı yok; F746 tek çekirdek</dd>
+</dl>
+<a class="to" href="#k-ipm">Projede: IPCC →</a>
+</article>
+</div>
+
+<div class="grp"><h3>Kütüphaneler</h3><span>Zephyr'e modül olarak gelenler ve yardımcılar</span></div>
+<div class="objs">
+<article class="obj" id="o-amp">
+<h3>OpenAMP ve libmetal</h3>
+<p>Çekirdekler arası mesajlaşma kütüphanesi. libmetal bellek bölgesini ve işletim sistemi farklarını soyutlar; OpenAMP, paylaşılan bellekte <b>virtio</b> aygıtı, iki halka liste (<b>vring</b>) ve üstünde <b>RPMsg</b> protokolünü kurar. Linux'ta aynı protokolü remoteproc ve rpmsg sürücüleri konuşur.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>metal_init</code>, <code>METAL_INIT_DEFAULTS</code>, <code>metal_init_params</code>, <code>metal_io_init</code>, <code>metal_io_region</code>, <code>metal_phys_addr_t</code>, <code>rproc_virtio_create_vdev</code>, <code>VIRTIO_DEV_DEVICE</code>, <code>virtio_device</code>, <code>virtio_get_status</code>, <code>VIRTIO_CONFIG_STATUS_DRIVER_OK</code>, <code>rproc_virtio_init_vring</code>, <code>rpmsg_init_vdev</code>, <code>rpmsg_virtio_device</code>, <code>rpmsg_virtio_get_rpmsg_device</code>, <code>rpmsg_create_ept</code>, <code>rpmsg_endpoint</code>, <code>RPMSG_ADDR_ANY</code>, <code>rpmsg_trysend</code>, <code>RPMSG_SUCCESS</code>, <code>rproc_virtio_notified</code></dd>
+<dt>Kural</dt><dd>M33 "device" rolündedir (<code>VIRTIO_DEV_DEVICE</code>): kanalı Linux kurar, M33 hazır olmasını bekler. <code>rpmsg_trysend</code> boş tampon yoksa beklemeden hata döner. Gelen mesajlar ancak <code>rproc_virtio_notified</code> çağrılınca uç noktanın callback'ine verilir; callback onu çağıran thread'de çalışır.</dd>
+<dt>FreeRTOS</dt><dd>karşılığı yok; F746'da ağ yığını (FreeRTOS+TCP) vardı</dd>
+</dl>
+<a class="to" href="#k-amp">Projede: rpmsg-raw kanalı →</a>
+</article>
+<article class="obj" id="o-rsc">
+<h3>Resource table</h3>
+<p>ELF dosyasının içinde duran küçük tablo. Linux M33'ü başlatırken okur: kaç RPMsg aygıtı, kaç vring, kaç tampon; adresleri tabloya kendisi yazar. Zephyr <code>CONFIG_OPENAMP_RSC_TABLE</code> ile hazır tabloyu ve okuma işlevlerini verir.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>rsc_table_get</code>, <code>rsc_table_to_vdev</code>, <code>rsc_table_get_vring0</code>, <code>rsc_table_get_vring1</code></dd>
+<dt>Kural</dt><dd>Tamponlar Linux'un ayırdığı paylaşılan bellektedir; M33 yalnız tablodaki adresleri kullanır.</dd>
+</dl>
+<a class="to" href="#k-rsc">Projede: 2 vring, 8 tampon →</a>
+</article>
+<article class="obj" id="o-util">
+<h3><code>crc8</code> ve bayt sırası</h3>
+<p>Durumsuz yardımcılar; her yerden, kesmeden de çağrılabilir. Thread ya da nesneyle bağları yoktur.</p>
+<dl>
+<dt>Çağrılar</dt><dd><code>crc8</code> (<code>sys/crc.h</code>), <code>sys_get_be16</code>, <code>sys_put_be16</code> (<code>sys/byteorder.h</code>)</dd>
+<dt>Kural</dt><dd><code>crc8(veri, boy, polinom, başlangıç, yansıtma)</code>; burada polinom 0x07, başlangıç 0, yansıtmasız: CRC-8/SMBUS, "123456789" → F4. <code>be16</code>: yüksek bayt önce.</dd>
+</dl>
+<a class="to" href="#k-crc">Projede: üç yerde CRC →</a>
+</article>
+<article class="obj" id="o-heap">
+<h3>Sistem yığını (heap)</h3>
+<p>Çekirdeğin <code>k_malloc</code> havuzu. Uygulama kendisi bellek ayırmaz; OpenAMP açılışta virtio aygıtı için buradan alır.</p>
+<dl>
+<dt>Ayar</dt><dd><code>CONFIG_HEAP_MEM_POOL_SIZE</code></dd>
+<dt>Kural</dt><dd>Havuz yetmezse ayırma <code>NULL</code> döner; kod bunu hata olarak kaydeder.</dd>
+</dl>
+<a class="to" href="#k-heap">Projede: 2048 bayt →</a>
+</article>
+</div>
+
+<div class="grp"><h3>Yapılandırma</h3><span>neyin derlendiği ve donanımın nasıl ayarlandığı</span></div>
+<div class="objs">
+<article class="obj" id="o-kconfig">
+<h3>Kconfig: <code>prj.conf</code></h3>
+<p>Hangi sürücü, kütüphane ve çekirdek özelliğinin derleneceğini seçer. Kapalı özellik hiç derlenmez.</p>
+<dl><dt>FreeRTOS</dt><dd><code>FreeRTOSConfig.h</code> ve CubeMX'in seçtiği HAL modülleri</dd></dl>
+<a class="to" href="#ayarlar">Projede: 10 ayar →</a>
+</article>
+<article class="obj" id="o-overlay">
+<h3>Devicetree overlay</h3>
+<p>Kartın hazır donanım tanımının üstüne yazılan küçük dosya: UART hızı, kapatılan birimler, bellek bölgeleri, <code>chosen</code> girdileri. Ad kart adıyla aynı olunca derleme kendiliğinden alır.</p>
+<dl><dt>CubeMX</dt><dd><code>.ioc</code> dosyasındaki pin ve çevre birimi ayarları</dd></dl>
+<a class="to" href="#ayarlar">Projede: USART6, SRAM2, 1 MB →</a>
+</article>
+<article class="obj" id="o-cmake">
+<h3>CMake</h3>
+<p><code>find_package(Zephyr)</code> kartı, derleyiciyi ve <code>app</code> hedefini hazırlar; uygulama yalnız kaynaklarını ekler.</p>
+<dl><dt>Çağrılar</dt><dd><code>find_package(Zephyr …)</code>, <code>target_sources(app …)</code>, <code>target_include_directories(app …)</code></dd></dl>
+<a class="to" href="#kaynak">Projede: CMakeLists.txt →</a>
+</article>
+</div>
+</div></section>
+
+<section class="band alt" id="kullanim"><div class="in">
+<h2>Bu projede ne için kullanıldılar</h2>
+<p class="lede">Her nesnenin bu koddaki örneği: hangi işi yaptığı, kimin yazıp kimin okuduğu, boyu ve dolunca ne olduğu. Kartın altındaki kodda tanımı ve kullanıldığı satırlar var.</p>
+<div class="objs" id="uses"></div>
+</div></section>
+
+<section class="band" id="baglantilar"><div class="in">
+<h2>Nesneler birbirine nasıl bağlı</h2>
+<p class="lede">Kesmeler veriyi ya da haberi bir nesneye bırakır, thread'ler o nesnede uyur. Aşağıdaki şemada bir yol seçip adım adım izleyebilirsin; her adımda o bağlantıyı kuran kod yanda.</p>
 <div class="tabs" role="group" aria-label="Yol seç">
 <button data-r="up" aria-pressed="true">Telemetri, yukarı</button>
 <button data-r="line" aria-pressed="false">Satır, yukarı</button>
@@ -186,13 +446,14 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 <div class="dots" id="dots"></div>
 </div>
-<div class="code" id="stepcode"></div>
+<div id="stepcode"></div>
 </div>
-</div>
-</header>
-<nav class="toc" aria-label="Bölümler">
-<a href="#yolculuk">Yolculuk</a><a href="#dosyalar">Dosyalar</a><a href="#sozluk">Zephyr sözlüğü</a><a href="#threadler">Thread'ler</a><a href="#cerceve">Çerçeve</a><a href="#paket">Paket</a><a href="#sureler">Süreler</a><a href="#kanal">Linux kanalı</a><a href="#kira">Kira süresi</a><a href="#asagi">Aşağı yön</a><a href="#satirlar">Satırlar</a><a href="#sayaclar">Sayaçlar</a><a href="#ayarlar">Ayarlar</a><a href="#testler">Testler</a><a href="#kaynak">Kaynak</a>
-</nav>
+<h3 style="margin-top:28px">Bütün bağlantılar</h3>
+<div class="scroll"><table class="stack" id="edges"><thead><tr><th>Kimden</th><th>Ara nesne</th><th>Kime</th><th>Yazan çağrı</th><th>Okuyan, bekleyen</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+<div class="note"><b>Bağlantısı olmayanlar.</b> <code>crc8</code>, <code>sys_get_be16</code>, <code>sys_put_be16</code> ve <code>k_panic</code> hiçbir nesneye bağlı değil: durumsuz yardımcılar. Sistem yığınını yalnız OpenAMP açılışta bir kez kullanır.</div>
+</div></section>
+
+<div class="band part"><div class="in">Ayrıntılar: dosyalar, zamanlama, çerçeve, paket, süreler, Linux kanalı, komutlar, sayaçlar, ayarlar ve testler</div></div>
 
 <section class="band" id="dosyalar"><div class="in">
 <h2>Sekiz kaynak dosya, her birinin tek işi var</h2>
@@ -200,28 +461,20 @@ details .code{border-radius:0 0 12px 12px}
 <div class="scroll"><table class="stack" id="ftab"><thead><tr><th>Dosya</th><th class="num">Satır</th><th>Kim çalıştırır</th><th>Ne yapar</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section class="band alt" id="sozluk"><div class="in">
-<h2>F746'daki FreeRTOS'u bilen için Zephyr sözlüğü</h2>
-<p class="lede">Aynı fikirler, farklı adlar. İki önemli fark var: Zephyr'de <b>küçük öncelik sayısı daha önceliklidir</b> (FreeRTOS'un tersi) ve yığın boyu <b>bayt</b> ile verilir (FreeRTOS'ta word). Nesnelerin çoğu derleme anında, makroyla yaratılır; çalışırken bellek ayrılmaz.</p>
-<div class="scroll"><table class="stack" id="dict"><thead><tr><th>Zephyr</th><th>Bu projede</th><th>FreeRTOS'taki karşılığı</th><th>Not</th></tr></thead><tbody></tbody></table></div>
-</div></section>
-
-<section class="band" id="threadler"><div class="in">
-<h2>Üç thread; kimin çalışacağını öncelik belirler</h2>
+<section class="band alt" id="zamanlama"><div class="in">
+<h2>Kim, ne zaman çalışır</h2>
 <div class="grid2">
 <div>
-<p>Her thread'in döngüsünde tek bir bekleme noktası var ve hepsi <b>olay gelene kadar uyur</b> (<code>K_FOREVER</code>). Telemetri en önemli iş olduğu için <code>main</code> en yüksek öncelikte (0). Linux kanalı (5) ikinci, satır birleştirme (6) en son: satır geç kalırsa sorun yok, telemetri geç kalmamalı.</p>
-<p>Kesmeler hiç beklemez (<code>K_NO_WAIT</code>), veriyi kopyalayıp kuyruğa koyar, kuyruk doluysa kaybı sayar. Ağır iş (paket kurma, CRC, Linux'a verme) thread'lerde yapılır; yalnız USART6 çerçevesinin CRC'si son baytta kesmede denetlenir.</p>
+<p>Her thread'in döngüsünde tek bir bekleme noktası var ve hepsi olay gelene kadar uyur (<code>K_FOREVER</code>). Telemetri en önemli iş olduğu için <code>main</code> en yüksek öncelikte (0). Linux kanalı (5) ikinci, satır birleştirme (6) en son: satır geç kalırsa sorun yok, telemetri geç kalmamalı.</p>
+<p>Kesmeler hiç beklemez (<code>K_NO_WAIT</code>); veriyi kopyalayıp kuyruğa koyar, kuyruk doluysa kaybı sayar. Ağır iş (paket kurma, CRC, Linux'a verme) thread'lerde yapılır; yalnız USART6 çerçevesinin CRC'si son baytta kesmede denetlenir.</p>
 </div>
-<div class="scroll"><table class="stack" id="ttab"><thead><tr><th>Thread</th><th class="num">Öncelik</th><th class="num">Yığın</th><th>Uyuduğu yer</th><th>Uyandıran</th></tr></thead><tbody></tbody></table></div>
+<p>line_task (6) bir satır birleştirirken baytlar gelir; her kesme onu kısa süre durdurur. Çerçevenin son baytında kesme mesajı <code>raw_queue</code>'ya koyar, <code>main</code> (0) hemen uyanır ve line_task'ı keser. Linux'un zili çalınca <code>ipcc_isr</code> semaforu verir ve <code>link_task</code> (5) yine line_task'ın önüne geçer. İş kalmayınca çekirdek boşta bekler.</p>
 </div>
-<h3 style="margin-top:22px">Kim, ne zaman çalışır</h3>
-<p style="color:var(--mu);font-size:14px">Sıra doğru, süreler ölçekli değil. Yukarıdaki şerit üsttekinin kesebildiğini gösterir.</p>
-<div class="lanewrap"><div class="lanes" id="lanes"></div></div>
-<p style="margin-top:14px">line_task (6) bir satır birleştirirken baytlar gelir; her kesme onu kısa süre durdurur. Çerçevenin son baytında kesme mesajı <code>raw_queue</code>'ya koyar, <code>main</code> (0) hemen uyanır ve line_task'ı keser. Linux'un zili çalınca <code>ipcc_isr</code> semaforu verir ve <code>link_task</code> (5) yine line_task'ın önüne geçer. İş kalmayınca çekirdek boşta bekler.</p>
+<p style="color:var(--mu);font-size:14px;margin-top:8px">Sıra doğru, süreler ölçekli değil.</p>
+<div class="lanes" id="lanes"></div>
 </div></section>
 
-<section class="band alt" id="cerceve"><div class="in">
+<section class="band" id="cerceve"><div class="in">
 <h2>Çerçeve çözücü beş durumlu bir makine</h2>
 <div class="grid2">
 <div>
@@ -238,7 +491,7 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band" id="paket"><div class="in">
+<section class="band alt" id="paket"><div class="in">
 <h2>35 baytlık TELEM paketi: ham mesaj olduğu gibi içinde</h2>
 <p class="lede"><code>packet_build</code> 9 baytlık başlığı yazar, 23 ham baytı hiç değiştirmeden kopyalar, önceki paketin M33 süresini ekler ve ilk 34 baytın CRC-8'ini sona koyar. Tür baytı Host'taki TELEM türüdür (0x30); Host paketi bu başlıktan tanır.</p>
 <div class="pkt" id="pkt" aria-label="35 baytlık örnek paket"></div>
@@ -248,7 +501,7 @@ details .code{border-radius:0 0 12px 12px}
 <div class="note"><b>Bir paket kendi süresini taşıyamaz.</b> T5, paket Linux'a verildikten sonra ölçülür; o an paket artık M33'te değildir. Bu yüzden her paket <b>bir öncekinin</b> T5 − T1 süresini taşır, F746'nın <code>prev_us</code>'u gibi. Önceki paket gönderilmediyse alan 0'dır.</div>
 </div></section>
 
-<section class="band alt" id="sureler"><div class="in">
+<section class="band" id="sureler"><div class="in">
 <h2>Sürenin neredeyse tamamı kablo</h2>
 <div class="grid2">
 <div>
@@ -265,7 +518,7 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band" id="kanal"><div class="in">
+<section class="band alt" id="kanal"><div class="in">
 <h2>Linux kanalı bir kez kurulur, hiçbir adımda yoklama yok</h2>
 <div class="grid2">
 <div>
@@ -276,12 +529,12 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 <div>
 <ol class="ladder" id="ladder"></ol>
-<div class="code" id="lcode" style="margin-top:12px"></div>
+<div id="lcode" style="margin-top:12px"></div>
 </div>
 </div>
 </div></section>
 
-<section class="band alt" id="kira"><div class="in">
+<section class="band" id="kira"><div class="in">
 <h2>Linux susarsa M33 en geç 3 saniyede durur</h2>
 <div class="grid2">
 <div>
@@ -301,7 +554,7 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band" id="asagi"><div class="in">
+<section class="band alt" id="asagi"><div class="in">
 <h2>Aşağı yön: komutlar thread'den sıraya, kesmeden hatta</h2>
 <div class="grid2">
 <div>
@@ -318,7 +571,7 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band alt" id="satirlar"><div class="in">
+<section class="band" id="satirlar"><div class="in">
 <h2>Satırlar parça parça gelir, eksik olan bütün atılır</h2>
 <div class="grid2">
 <div>
@@ -329,14 +582,14 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band" id="sayaclar"><div class="in">
+<section class="band alt" id="sayaclar"><div class="in">
 <h2>Her kaybın bir sayacı var</h2>
 <p class="lede">Hiçbir hata sessizce yutulmaz. Kesme ya da thread bir şeyi bırakmak zorunda kalınca o yere ait sayacı artırır. Çoğu <code>volatile</code> global; Linux kartta <code>/dev/mem</code> ile okur.</p>
 <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Sayaç</th><th>Nerede artar</th><th>Ne demek</th></tr></thead><tbody></tbody></table></div>
 <div class="note bad"><b>Dikkat edilecek bir nokta.</b> <code>link_sent</code>, <code>link_skipped</code> ve <code>link_drops</code> iki thread'den artırılır: <code>main</code> (0) ve <code>line_task</code> (6). <code>++</code> oku-ekle-yaz demektir; main tam o arada line_task'ı keserse bir artış kaybolabilir. Kartta görülmedi, olasılığı çok düşük; ama bu üç sayaçta tek yazar kuralı yok.</div>
 </div></section>
 
-<section class="band alt" id="ayarlar"><div class="in">
+<section class="band" id="ayarlar"><div class="in">
 <h2>Ayarlar: SRAM2'de çalışan program, 1 MB paylaşılan bellek</h2>
 <div class="grid2">
 <div>
@@ -352,13 +605,13 @@ details .code{border-radius:0 0 12px 12px}
 </div>
 </div></section>
 
-<section class="band" id="testler"><div class="in">
+<section class="band alt" id="testler"><div class="in">
 <h2>Testler ve sınırlar</h2>
 <div class="scroll"><table class="stack" id="tests"><thead><tr><th>Test</th><th>Yöntem</th><th>Neyi sınar</th><th>Sonuç</th></tr></thead><tbody></tbody></table></div>
 <div class="note">Model ve PC testi kartın yerine geçmez. Kartta ölçülen en büyük değer garanti değildir: 5 dakikalık komut yükünde DRDY'den Linux'a verilişe kadar en çok 2026 µs görüldü; bu, 2000 µs'lik iç sınırı aştı (hedef 10 ms).</div>
 </div></section>
 
-<section class="band alt" id="kaynak"><div class="in">
+<section class="band" id="kaynak"><div class="in">
 <h2>Kaynak kodun tamamı</h2>
 <p class="lede">Sayfadaki bütün kod parçaları bu dosyalardan satır numarasıyla alınır; aşağıdakiler <code>MP257/zephyr</code> altındakilerin birebir kopyası.</p>
 <div id="files"></div>
@@ -433,7 +686,7 @@ function codeBox(f, a, b)
     let rows = '';
     for (let n = a; n <= b; ++n) { rows += '<span class="r"><span class="n">' + n + '</span>' + (L[n - 1] || ' ') + '</span>'; }
     const label = f.replace('boards/', '') + (a === 1 && b === L.length ? '' : ' : ' + a + (b > a ? '–' + b : ''));
-    return '<div class="codeh"><span>' + esc(label) + '</span><button data-copy="' + esc(f) + '" data-a="' + a + '" data-b="' + b + '">Kopyala</button></div><pre>' + rows + '</pre>';
+    return '<div class="code"><div class="codeh"><span>' + esc(label) + '</span><button data-copy="' + esc(f) + '" data-a="' + a + '" data-b="' + b + '">Kopyala</button></div><pre>' + rows + '</pre></div>';
 }
 document.addEventListener('click', e =>
 {
@@ -444,13 +697,62 @@ document.addEventListener('click', e =>
     try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (err) { done(false); }
 });
 
-/* ---------- blok diyagram ---------- */
+/* ---------- projedeki kullanım ---------- */
+const TAG = { thread: ['t-th', 'thread'], msgq: ['t-obj', 'k_msgq'], sem: ['t-obj', 'k_sem'], timer: ['t-obj', 'k_timer'], ring: ['t-obj', 'ring_buf'], time: ['t-obj', 'zaman'], panic: ['t-obj', 'k_panic'], dt: ['t-drv', 'device'], gpio: ['t-drv', 'GPIO'], uart: ['t-drv', 'UART'], ipm: ['t-drv', 'IPM'], amp: ['t-lib', 'OpenAMP'], rsc: ['t-lib', 'resource table'], util: ['t-lib', 'crc8, byteorder'], heap: ['t-lib', 'heap'] };
+const USES = [
+    { id: 'main', ad: 'main', o: 'thread', is: 'Telemetri döngüsü. Açılışta LED\'i ve USART6 kesmesini kurar; sonra her ham mesajı alır, sırasını denetler, TELEM paketini kurar, Linux\'a verir ve süreleri özetler.',
+      dl: [['Öncelik', '0, en yüksek: telemetri hiçbir işi beklemez'], ['Yığın', 'Kconfig varsayılanı'], ['Uyuduğu yer', 'k_msgq_get(&raw_queue, K_FOREVER)'], ['Uyandıran', 'uart_isr, \'T\' çerçevesi bitince']], code: [['src/main.c', 82, 117]] },
+    { id: 'link', ad: 'link_task', o: 'thread', is: 'Linux kanalını açılışta bir kez kurar, sonra Linux\'tan gelen her mesajı işler: \'1\', \'0\' ve \'C\' komutları.',
+      dl: [['Öncelik', '5: telemetriden sonra, satırlardan önce'], ['Yığın', '1536 bayt'], ['Uyuduğu yer', 'k_sem_take(&ipcc_sem, K_FOREVER)'], ['Hata olursa', 'link_stop: link_error yazılır, thread biter, telemetri sürer']], code: [['src/rpmsg_link.c', 230, 240]] },
+    { id: 'line', ad: 'line_task', o: 'thread', is: 'F746\'nın satır parçalarını birleştirir, biten satırı Linux\'a verir.',
+      dl: [['Öncelik', '6, en düşük: satır gecikebilir'], ['Yığın', '1024 bayt'], ['Uyuduğu yer', 'k_msgq_get(&piece_queue, K_FOREVER)'], ['Uyandıran', 'uart_isr, \'D\' çerçevesi bitince']], code: [['src/line_task.c', 12, 35]] },
+    { id: 'rawq', ad: 'raw_queue', o: 'msgq', is: 'Kesmeden main\'e telemetri mesajını taşır.',
+      dl: [['Mesaj', 'RawMsg, 32 bayt: 23 veri + T1 + T2'], ['Kapasite', '8 mesaj: 100 Hz\'de 80 ms pay'], ['Yazan', 'uart_isr, K_NO_WAIT'], ['Okuyan', 'main, K_FOREVER'], ['Doluysa', 'mesaj atılır, queue_drops++']], code: [['src/main.c', 19, 20], ['src/app_isr.c', 19, 29], ['src/main.c', 109, 110]] },
+    { id: 'pieceq', ad: 'piece_queue', o: 'msgq', is: 'Kesmeden line_task\'a satır parçalarını taşır.',
+      dl: [['Mesaj', 'Piece, 33 bayt: boy + 32 veri'], ['Kapasite', '32 parça: en az 0,43 ms\'de bir gelir, 14 ms pay'], ['Yazan', 'uart_isr, K_NO_WAIT'], ['Okuyan', 'line_task, K_FOREVER'], ['Doluysa', 'piece_drops++; eksik parçalı satır sonra atılır']], code: [['src/line_task.c', 5, 7], ['src/app_isr.c', 30, 40], ['src/line_task.c', 23, 24]] },
+    { id: 'sem', ad: 'ipcc_sem', o: 'sem', is: 'Linux\'un zilini kesmeden link_task\'a iletir.',
+      dl: [['Başlangıç, sınır', '0, 1'], ['Veren', 'ipcc_isr (IPM callback\'i), k_sem_give'], ['Alan', 'link_task: açılışta wait_linux, sonra ana döngü'], ['Neden 1', 'bir uyanışta vring\'deki bütün mesajlar işlenir; fazlası gereksiz']], code: [['src/rpmsg_link.c', 13, 13], ['src/app_isr.c', 104, 112], ['src/rpmsg_link.c', 232, 236]] },
+    { id: 'lease', ad: 'lease_timer', o: 'timer', is: 'Linux\'taki okuyan program çökerse göndermeyi kendiliğinden kapatır.',
+      dl: [['Süre', '3 s, tek seferlik (LINK_LEASE_MS)'], ['Başlatan', 'on_message, her \'1\'de baştan'], ['Durduran', 'on_message, \'0\' gelince'], ['Dolunca', 'lease_isr: link_on = 0, link_expired++']], code: [['src/rpmsg_link.c', 14, 14], ['src/rpmsg_link.c', 57, 69], ['src/app_isr.c', 114, 120]] },
+    { id: 'ring', ad: 'cmd_ring', o: 'ring', is: 'PC\'nin Linux üzerinden gelen komut baytlarını USART6 TX kesmesine taşır.',
+      dl: [['Boy', '8192 bayt: 460800 baud\'da hatta yaklaşık 0,2 s'], ['Yazan', 'link_task, f746_tx_command; önce yer bakılır'], ['Okuyan', 'TX kesmesi, next_message; en çok 31 bayt'], ['Sığmazsa', 'mesajın tamamı atılır, f746_tx_drops++, sıra bir atlar']], code: [['src/f746_tx.c', 18, 19], ['src/f746_tx.c', 57, 69], ['src/f746_tx.c', 85, 90]] },
+    { id: 'uart', ad: 'usart6', o: 'uart', is: 'F746 ile M33 arasındaki tek hat: telemetri ve satırlar gelir, canlılık mesajı ve komutlar gider.',
+      dl: [['Bulunuşu', 'DEVICE_DT_GET(DT_NODELABEL(usart6))'], ['Ayar', '460800 baud, 64 baytlık FIFO açık (overlay)'], ['Kesme', 'RX, TX ve hata: hepsi uart_isr'], ['Açılışta', 'callback bağlanır, eski hata bayrakları temizlenir, RX ve hata kesmesi açılır']], code: [['src/main.c', 37, 38], ['src/main.c', 94, 101], [OV, 3, 7]] },
+    { id: 'led', ad: 'led (LD9)', o: 'gpio', is: 'Çalıştığını gözle görmek için: 50 mesajda bir yanıp söner.',
+      dl: [['Pin', 'led0 takma adı: LD9, GPIOH pin 6'], ['Hız', '100 Hz\'de 0,5 s\'de bir değişir'], ['Hata', 'pin ayarlanamaz ya da yazılamazsa k_panic']], code: [['src/main.c', 34, 35], ['src/main.c', 89, 92], ['src/main.c', 135, 138]] },
+    { id: 'ipm', ad: 'IPCC', o: 'ipm', is: 'Linux ile M33 arasındaki zil. Gelen zil semafora dönüşür, giden zil Linux\'a "vring\'e bak" der.',
+      dl: [['Bulunuşu', 'DEVICE_DT_GET(DT_CHOSEN(zephyr_ipc))'], ['Açılış', 'ipcc_open: callback ve kesme'], ['Gönderme', 'ipcc_notify: kanal doluysa atlanır, ipcc_busy++'], ['Hata', 'ipm_send reddederse ipcc_errors++']], code: [['src/ipcc.c', 10, 40]] },
+    { id: 'amp', ad: 'rpmsg-raw kanalı', o: 'amp', is: 'Paketleri ve satırları Linux\'a, komutları Linux\'tan taşır. Linux tarafında /dev/rpmsg0 olarak görünür.',
+      dl: [['vring0', 'M33 → Linux'], ['vring1', 'Linux → M33'], ['Bellek', '1 MB, 0x81200000 (DT_CHOSEN(zephyr_ipc_shm))'], ['Gönderen', 'main ve line_task, rpmsg_trysend: beklemez'], ['Alan', 'link_task, on_message']], code: [['src/rpmsg_link.c', 145, 172], ['src/rpmsg_link.c', 78, 97]] },
+    { id: 'rsc', ad: 'resource table', o: 'rsc', is: 'Linux\'a kanalın şeklini söyler.',
+      dl: [['İçerik', '1 RPMsg aygıtı, 2 vring, yön başına 8 tampon'], ['Okuyan', 'Linux, M33\'ü başlatırken; M33 link_task açılışında']], code: [['prj.conf', 24, 26], ['src/rpmsg_link.c', 199, 205]] },
+    { id: 'cyc', ad: 'T1–T5 damgaları', o: 'time', is: 'Bir mesajın M33\'te geçirdiği süreyi aşama aşama ölçer; 2 ms sessizlik kuralını uygular.',
+      dl: [['T1, T2', 'kesmede: SOF ve CRC tutan bayt'], ['T3, T4, T5', 'main: uyanış, paket hazır, Linux\'a verildi'], ['Çeviri', 'k_us_to_cyc_floor32 (2 ms), k_cyc_to_us_floor32 (M33 süresi)']], code: [['src/app_isr.c', 50, 64], ['src/main.c', 109, 131]] },
+    { id: 'crc', ad: 'crc8', o: 'util', is: 'Üç yerde aynı CRC: gelen çerçeveyi doğrulamak, TELEM paketini kapatmak, komut çerçevesini kapatmak. Paketteki sayılar be16 ile yazılıp okunur.',
+      dl: [['frame.c', 'uart_isr içinde, son baytta'], ['packet.c', 'main içinde'], ['f746_tx.c', 'TX kesmesi içinde'], ['be16', 'prev_seq okunur; SEQ ve M33 süresi yazılır']], code: [['src/frame.c', 46, 47], ['src/packet.c', 30, 36], ['src/f746_tx.c', 45, 45], ['src/main.c', 70, 70]] },
+    { id: 'panic', ad: 'açılış denetimleri', o: 'panic', is: 'Sürücü hazır değilse, pin ayarlanamazsa, kesme bağlanamazsa sistemi durdurur. Çalışırken tek k_panic LED yazılamazsa.',
+      dl: [['Yer', 'main.c, dört çağrı']], code: [['src/main.c', 84, 97], ['src/main.c', 135, 138]] },
+    { id: 'heap', ad: 'sistem yığını', o: 'heap', is: 'OpenAMP\'nin açılışta ayırdığı bellek.',
+      dl: [['Boy', '2048 bayt'], ['Yetmezse', 'rproc_virtio_create_vdev NULL, link_error = -ENOMEM']], code: [['prj.conf', 28, 29], ['src/rpmsg_link.c', 204, 210]] }
+];
+$('uses').innerHTML = USES.map(u => '<article class="use" id="k-' + u.id + '"><h3><code>' + esc(u.ad) + '</code><a class="tag ' + TAG[u.o][0] + '" href="#o-' + u.o + '">' + esc(TAG[u.o][1]) + '</a></h3><p>' + esc(u.is) + '</p><dl>'
+    + u.dl.map(d => '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>').join('') + '</dl><details data-c="' + esc(JSON.stringify(u.code)) + '"><summary>Kod: tanım ve kullanım</summary><div class="codes"></div></details></article>').join('');
+for (const d of document.querySelectorAll('#uses details'))
+{
+    d.addEventListener('toggle', () =>
+    {
+        const c = d.querySelector('.codes');
+        if (d.open && !c.innerHTML) { c.innerHTML = JSON.parse(d.dataset.c).map(r => codeBox(r[0], r[1], r[2])).join(''); }
+    });
+}
+
+/* ---------- bağlantı diyagramı ---------- */
 const ZONES = [
-    { c: '1/2', h: 'F746', bg: 'rgba(255,194,26,.08)' },
+    { c: '1/2', h: 'F746', bg: '#FFF6DE' },
     { c: '2/3', h: 'Kablo', bg: 'transparent' },
-    { c: '3/6', h: 'Cortex-M33 · Zephyr: kesmeler, nesneler, thread\'ler', bg: 'rgba(155,136,255,.12)' },
-    { c: '6/7', h: 'Paylaşılan bellek', bg: 'rgba(34,228,255,.07)' },
-    { c: '7/8', h: 'Cortex-A35 · Linux', bg: 'rgba(168,216,74,.08)' }
+    { c: '3/6', h: 'Cortex-M33 · Zephyr: kesmeler, nesneler, thread\'ler', bg: '#F1EDFF' },
+    { c: '6/7', h: 'Paylaşılan bellek', bg: '#E4F6F8' },
+    { c: '7/8', h: 'Cortex-A35 · Linux', bg: '#EEF6DC' }
 ];
 const ST = [
     { id: 'f746', c: 1, r: '2/7', t: 'F746', s: 'IMU, 100 Hz; FreeRTOS' },
@@ -472,7 +774,7 @@ const ST = [
     { id: 'linux', c: 7, r: '2/7', t: 'Linux', s: '/dev/rpmsg0, telem_udp → PC' }
 ];
 const ROUTES = {
-    up: { col: '#A8D84A', steps: [
+    up: { col: '#5E9A00', steps: [
         { at: 'f746', t: 'F746 ham mesajı çerçeveler', x: 'F746 her örnekte 23 baytlık ham mesajı yollar: A5, \'T\', 23, veri, CRC-8. Çerçevenin biçimi iki tarafta aynı sabitlerle tanımlı.', f: 'src/frame.h', a: 5, b: 10 },
         { at: 'wire', t: '27 bayt, yaklaşık 586 µs', x: '460800 baud\'da bir bayt 21,7 µs. Overlay USART6\'nın 64 baytlık FIFO\'sunu açar: kesme biraz gecikse de bayt taşmaz.', f: OV, a: 3, b: 7 },
         { at: 'isrrx', t: 'Kesme baytları çerçeveye ekler', x: 'Her RX kesmesinde FIFO boşaltılır, her bayt add_byte\'a gider. SOF baytında T1, CRC doğrulanınca T2 alınır. Ortada 2 ms\'den uzun sessizlik yarım çerçeveyi atar.', f: 'src/app_isr.c', a: 47, b: 74 },
@@ -481,7 +783,7 @@ const ROUTES = {
         { at: 'vr0', t: 'link_send beklemeden verir', x: 'Linux istemiyorsa link_skipped, boş tampon yoksa link_drops. rpmsg_trysend paketi paylaşılan belleğe kopyalar ve IPCC ile Linux\'a haber verir (T5).', f: 'src/rpmsg_link.c', a: 78, b: 97 },
         { at: 'linux', t: 'Linux okur; M33 süreleri özetler', x: 'Linux paketi /dev/rpmsg0\'dan okur, telem_udp UDP ile PC\'ye yollar. M33 süreleri T5\'ten sonra özete ekler; LED 50 mesajda bir, yani 0,5 s\'de bir değişir.', f: 'src/main.c', a: 116, b: 138 }
     ] },
-    line: { col: '#9B88FF', steps: [
+    line: { col: '#6A4FE0', steps: [
         { at: 'f746', t: 'Satır parçalara bölünür', x: 'F746\'nın cevap ve rapor satırları \'D\' çerçeveleriyle gelir: sıra baytı ve en çok 15 karakter. Satırın ilk parçasında 0x80 biti açıktır.', f: 'src/app.h', a: 17, b: 22 },
         { at: 'isrrx', via: ['wire'], t: 'Aynı çözücü, başka tür', x: 'frame_add türden bağımsız çalışır. Tür \'D\' ise give_frame bir Piece kurar ve piece_queue\'ya koyar; doluysa piece_drops artar.', f: 'src/app_isr.c', a: 30, b: 40 },
         { at: 'pieceq', t: '32 parçalık kuyruk', x: 'Bir parça en az 0,43 ms\'de bir gelir; 32 parça 14 ms pay demek. Bu sürede line_task\'ın işini bitirmesi yeterli.', f: 'src/line_task.c', a: 5, b: 8 },
@@ -489,7 +791,7 @@ const ROUTES = {
         { at: 'vr0', t: 'Satır 480 baytlık mesajlara bölünür', x: 'link_send_line her mesajın başına \'L\', bayrak ve 16 bit sıra koyar. Verilemeyen mesaj da sırada boşluk bırakır; Linux eksik satırı atar.', f: 'src/rpmsg_link.c', a: 99, b: 125 },
         { at: 'linux', t: 'Linux tam satırı Host\'a iletir', x: 'Tampon 512 bayt; RPMsg başlığı 16 ve satır başlığı 4 bayt düşünce 480 bayt veri kalır.', f: 'src/rpmsg_link.h', a: 4, b: 5 }
     ] },
-    down: { col: '#22E4FF', steps: [
+    down: { col: '#0092A6', steps: [
         { at: 'linux', t: 'PC\'nin komutu Linux\'tan gelir', x: 'telem_udp, PC\'den gelen komut baytlarının başına \'C\' koyar ve /dev/rpmsg0\'a yazar. Uç noktanın adı rpmsg-raw.', f: 'src/rpmsg_link.c', a: 169, b: 171 },
         { at: 'vr1', t: 'Mesaj vring1\'de, zil çalar', x: 'Linux mesajı paylaşılan bellekteki boş bir tampona yazar, vring1\'e ekler ve IPCC ile M33\'ün zilini çalar.', f: OV, a: 34, b: 45 },
         { at: 'ipccisr', t: 'Kesme yalnız semaforu verir', x: 'ipcc_isr hiçbir iş yapmaz; işi link thread\'ine bırakır.', f: 'src/app_isr.c', a: 104, b: 112 },
@@ -500,7 +802,7 @@ const ROUTES = {
         { at: 'wire', t: 'Komut çerçevesi hatta', x: 'A5, \'C\', uzunluk, 7 bit sıra, veri, CRC-8. CRC türden son veri baytına kadar.', f: 'src/f746_tx.c', a: 38, b: 48 },
         { at: 'f746', t: 'F746 doğrular', x: 'CRC tutmayan çerçeve atılır. Sıra numarası atladıysa F746 bir parçanın kaybolduğunu bilir.', f: 'src/f746_tx.h', a: 6, b: 14 }
     ] },
-    lease: { col: '#FFC21A', steps: [
+    lease: { col: '#C88A00', steps: [
         { at: 'linux', t: 'telem_udp saniyede bir \'1\' yollar', x: 'Okuyan program yaşadığı sürece \'1\' gelir. Süre 3 s: bir \'1\' kaçsa bile gönderme kesilmez.', f: 'src/rpmsg_link.h', a: 5, b: 5 },
         { at: 'link', via: ['vr1', 'ipccisr', 'sem'], t: '\'1\' sayacı baştan başlatır', x: 'on_message 3 s\'lik lease_timer\'ı yeniden kurar ve link_on\'u açar. Linux\'un adresi de bu mesajla öğrenilir.', f: 'src/rpmsg_link.c', a: 57, b: 69 },
         { at: 'linkon', t: 'link_on = 1', x: 'main ve line_task\'ın paketleri artık Linux\'a gider.', f: 'src/rpmsg_link.c', a: 78, b: 86 },
@@ -514,7 +816,7 @@ const dia = $('dia');
 dia.innerHTML = ZONES.map(z => '<div class="zone" style="grid-column:' + z.c + ';grid-row:1/7;background:' + z.bg + '"></div><div class="zh" style="grid-column:' + z.c + ';grid-row:1">' + esc(z.h) + '</div>').join('')
     + ST.map(s => '<div class="st' + (s.w ? ' wire' : '') + '" id="s-' + s.id + '" style="grid-column:' + s.c + ';grid-row:' + s.r + '"><b>' + esc(s.t) + '</b><small>' + esc(s.s) + '</small></div>').join('')
     + '<svg class="ov" id="ov" aria-hidden="true"></svg><div class="tok" id="tok"></div>';
-const ov = $('ov'), tok = $('tok');
+const ov = $('ov'), tok = $('tok'), sec = $('baglantilar');
 let route = 'up', k = 0, timer = null, playing = !RM;
 function ctr(id)
 {
@@ -540,14 +842,14 @@ function drawOv()
 {
     const R = ROUTES[route];
     const pts = pathOf(route).map(ctr);
-    ov.innerHTML = '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + R.col + '" stroke-width="3" stroke-opacity=".55" stroke-dasharray="7 6" stroke-linejoin="round"/>';
+    ov.innerHTML = '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + R.col + '" stroke-width="3" stroke-opacity=".6" stroke-dasharray="7 6" stroke-linejoin="round"/>';
     const p = top(R.steps[k].at);
     tok.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
 }
 function show(anim)
 {
     const R = ROUTES[route], s = R.steps[k];
-    document.querySelector('.hero').style.setProperty('--rc', R.col);
+    sec.style.setProperty('--rc', R.col);
     const used = new Set(pathOf(route));
     for (const st of ST)
     {
@@ -595,9 +897,8 @@ for (const b of document.querySelectorAll('.tabs button'))
         if (playing) { setPlay(true); }
     };
 }
-document.querySelector('.hero').addEventListener('keydown', e =>
+sec.addEventListener('keydown', e =>
 {
-    if (e.target.tagName === 'SELECT') { return; }
     if (e.key === 'ArrowRight') { setPlay(false); go(1, true); }
     if (e.key === 'ArrowLeft') { setPlay(false); go(-1, false); }
 });
@@ -606,52 +907,48 @@ roDia.observe(dia);
 show(false);
 setPlay(playing);
 
+const EDGES = [
+    ['uart_isr, RX', 'raw_queue (k_msgq)', 'main', 'k_msgq_put, K_NO_WAIT', 'k_msgq_get, K_FOREVER', 'RawMsg kopyalanır; doluysa queue_drops'],
+    ['uart_isr, RX', 'piece_queue (k_msgq)', 'line_task', 'k_msgq_put, K_NO_WAIT', 'k_msgq_get, K_FOREVER', 'Piece kopyalanır; doluysa piece_drops'],
+    ['ipcc_isr (IPM)', 'ipcc_sem (k_sem)', 'link_task', 'k_sem_give', 'k_sem_take, K_FOREVER', 'sınır 1: ziller birleşir'],
+    ['link_task (on_message)', 'lease_timer (k_timer)', 'lease_isr', 'k_timer_start, k_timer_stop', 'süre dolunca kesme', '\'1\' baştan başlatır, \'0\' durdurur'],
+    ['lease_isr, link_task', 'link_on (volatile)', 'main, line_task', '0 ya da 1 yazar', 'link_send okur, beklemez', 'kapalıysa link_skipped'],
+    ['link_task (f746_tx_command)', 'cmd_ring (ring_buf)', 'uart_isr, TX', 'ring_buf_put', 'ring_buf_get', 'tek yazar, tek okur'],
+    ['link_task (f746_tx_state)', 'state_wanted (volatile)', 'uart_isr, TX', '1 ya da 2 yazar', 'okur ve sıfırlar', 'sonuncu geçerli'],
+    ['link_task', 'usart6 (device)', 'uart_isr, TX', 'uart_irq_tx_enable', 'iş bitince uart_irq_tx_disable', 'TX kesmesini uyandırır'],
+    ['main, line_task', 'rpmsg-raw (vring0)', 'Linux', 'rpmsg_trysend', 'Linux okur', 'boş tampon yoksa link_drops'],
+    ['OpenAMP (notify_linux)', 'IPCC (IPM device)', 'Linux', 'ipm_send', 'Linux kesmesi', 'kanal doluysa ipcc_busy'],
+    ['main, açılışta', 'usart6 (device)', 'uart_isr', 'uart_irq_callback_user_data_set', 'her UART kesmesinde', 'kesmeyi işleve bağlar'],
+    ['link_task, açılışta', 'IPCC (IPM device)', 'ipcc_isr', 'ipm_register_callback', 'her zilde', 'kesmeyi işleve bağlar'],
+    ['uart_isr', 'RawMsg içindeki T1, T2', 'main', 'k_cycle_get_32', 'main T3–T5 ekler', 'Stat özetleri'],
+    ['main', 'led (gpio_dt_spec)', 'LD9', 'gpio_pin_toggle_dt', '—', '50 mesajda bir']
+];
+$('edges').tBodies[0].innerHTML = EDGES.map(r => '<tr>' + r.map((c, i) => '<td>' + (i === 3 || i === 4 ? '<code>' + esc(c) + '</code>' : esc(c)) + '</td>').join('') + '</tr>').join('');
+
 /* ---------- dosyalar ---------- */
 const FILES = [
     ['src/main.c', '<span class="tag t-th">main thread · 0</span>', 'Açılışta LED ve USART6 kesmesini kurar, sonra sonsuza dek: ham mesajı al, sırasını denetle, paketi kur, Linux\'a ver, süreleri özetle.'],
-    ['src/app_isr.c', '<span class="tag t-isr">kesme</span>', 'Bütün kesme kodu: USART6 RX/TX, IPCC zili, kira zamanlayıcısı. Çerçeveyi türüne göre main ya da line thread\'ine verir.'],
+    ['src/app_isr.c', '<span class="tag t-isr">kesme</span>', 'Bütün kesme giriş noktaları: USART6 RX/TX, IPCC zili, kira zamanlayıcısı. Çerçeveyi türüne göre main ya da line thread\'ine verir.'],
     ['src/rpmsg_link.c', '<span class="tag t-th">link_task · 5</span>', 'OpenAMP ile Linux kanalını kurar, gelen komutları uygular; link_send ve link_send_line başka thread\'lerden çağrılır.'],
     ['src/f746_tx.c', '<span class="tag t-th">link</span> <span class="tag t-isr">TX kesmesi</span>', 'F746\'ya canlılık mesajını ve komut çerçevelerini yollar: link thread\'i sıraya koyar, TX kesmesi hatta verir.'],
-    ['src/frame.c', '<span class="tag t-pure">saf</span>', 'Çerçeve çözücü (frame_add) ve satır birleştirici (line_add). Donanım kullanmaz, PC\'de test edilir.'],
+    ['src/frame.c', '<span class="tag t-obj">saf</span>', 'Çerçeve çözücü (frame_add) ve satır birleştirici (line_add). Donanım kullanmaz, PC\'de test edilir.'],
     ['src/line_task.c', '<span class="tag t-th">line_task · 6</span>', 'Parçaları satıra birleştirir, tam satırı Linux\'a verir.'],
-    ['src/packet.c', '<span class="tag t-pure">saf</span>', 'Ham mesajdan 35 baytlık TELEM paketini kurar.'],
+    ['src/packet.c', '<span class="tag t-obj">saf</span>', 'Ham mesajdan 35 baytlık TELEM paketini kurar.'],
     ['src/ipcc.c', '<span class="tag t-th">link</span>', 'IPCC posta kutusu: Linux\'a zil çalar; kanal hâlâ doluysa beklemez, ipcc_busy\'yi artırır.'],
-    ['prj.conf', '<span class="tag t-cfg">Kconfig</span>', 'Hangi sürücü ve kütüphanenin derleneceği.'],
-    [OV, '<span class="tag t-cfg">devicetree</span>', 'USART6 hızı ve FIFO, bellek yerleşimi, paylaşılan bellek.']
+    ['prj.conf', '<span class="tag t-drv">Kconfig</span>', 'Hangi sürücü ve kütüphanenin derleneceği.'],
+    [OV, '<span class="tag t-drv">devicetree</span>', 'USART6 hızı ve FIFO, bellek yerleşimi, paylaşılan bellek.']
 ];
 const nLines = f => SRC[f].replace(/\n$/, '').split('\n').length;
 $('ftab').tBodies[0].innerHTML = FILES.map(r => '<tr><td><code>' + esc(r[0].replace('boards/', '')) + '</code></td><td class="num">' + nLines(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('');
 
-/* ---------- sözlük ---------- */
-const DICT = [
-    ['K_THREAD_DEFINE', 'link_task, line_task', 'xTaskCreate', 'Derleme anında yaratılır, açılışta başlar. Yığın bayt.'],
-    ['main()', 'telemetri döngüsü', 'bir task', 'Zephyr main\'i kendi thread\'i olarak çalıştırır; önceliği 0.'],
-    ['K_MSGQ_DEFINE, k_msgq', 'raw_queue, piece_queue', 'xQueue', 'Değerle kopyalar; bekleyen thread varsa mesaj doğrudan ona verilir.'],
-    ['K_SEM_DEFINE, k_sem', 'ipcc_sem', 'xSemaphore', 'Sınırı 1 olan sayan semafor.'],
-    ['K_TIMER_DEFINE, k_timer', 'lease_timer', 'xTimer', 'Süre dolunca işlev kesme içinde çalışır, timer task\'ında değil.'],
-    ['RING_BUF_DECLARE', 'cmd_ring', 'StreamBuffer', 'Bekleme yok; kim yazar, kim okur kodda yazılı.'],
-    ['K_NO_WAIT, K_FOREVER', 'kesmede, thread\'de', '0, portMAX_DELAY', 'Kesmede hep K_NO_WAIT.'],
-    ['k_cycle_get_32', 'T1–T5', 'DWT CYCCNT', 'µs\'ye k_cyc_to_us_floor32 çevirir.'],
-    ['DEVICE_DT_GET, devicetree', 'usart6, led0, IPCC', 'CubeMX handle (huart6)', 'Donanım ayarı .overlay dosyasında.'],
-    ['prj.conf (Kconfig)', 'sürücü ve kütüphaneler', 'FreeRTOSConfig.h', 'Kapalı özellik hiç derlenmez.'],
-    ['k_panic()', 'açılış hataları', 'configASSERT / fatal', 'Sistemi durdurur.']
-];
-$('dict').tBodies[0].innerHTML = DICT.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td><td><code>' + esc(r[2]) + '</code></td><td>' + esc(r[3]) + '</td></tr>').join('');
-
-/* ---------- thread'ler ---------- */
-const THR = [
-    ['main', '0', 'varsayılan', 'k_msgq_get(&raw_queue, K_FOREVER)', 'uart_isr, \'T\' çerçevesi'],
-    ['link_task', '5', '1536 B', 'k_sem_take(&ipcc_sem, K_FOREVER)', 'ipcc_isr, Linux\'un zili'],
-    ['line_task', '6', '1024 B', 'k_msgq_get(&piece_queue, K_FOREVER)', 'uart_isr, \'D\' çerçevesi']
-];
-$('ttab').tBodies[0].innerHTML = THR.map(r => '<tr><td><code>' + r[0] + '</code></td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td><code>' + esc(r[3]) + '</code></td><td>' + esc(r[4]) + '</td></tr>').join('');
-const LANES = [['kesme', 'ISR', '#FF5C7A'], ['main', '0', '#A8D84A'], ['link', '5', '#22E4FF'], ['line', '6', '#9B88FF'], ['boşta', 'idle', '#56607A']];
+/* ---------- zamanlama şeridi ---------- */
+const LANES = [['kesme', 'ISR', '#F59AAE'], ['main', '0', '#B9DC7A'], ['link', '5', '#8FDCE5'], ['line', '6', '#C9BEFB'], ['boşta', 'idle', '#E3E6EC']];
 const EV = [
     [3, 0, 5, 'line_add'], [0, 5, 6.5, ''], [3, 6.5, 10, ''], [0, 10, 11.5, ''], [3, 11.5, 15, ''], [0, 15, 17.5, 'T2'],
     [1, 17.5, 30, 'T3 → paket → T5'], [3, 30, 40, 'devam'], [0, 40, 42, 'IPCC'], [2, 42, 55, 'on_message'],
     [3, 55, 62, 'bitti'], [4, 62, 85, 'uyku'], [0, 85, 87, ''], [1, 87, 97, 'paket'], [4, 97, 100, '']
 ];
-$('lanes').innerHTML = LANES.map((l, i) => '<div class="lb">' + l[0] + '<small>' + l[1] + '</small></div><div class="lane" id="ln' + i + '">'
+$('lanes').innerHTML = LANES.map((l, i) => '<div class="lb">' + l[0] + '<small>' + l[1] + '</small></div><div class="lane">'
     + EV.filter(e => e[0] === i).map(e => '<div class="blk" data-s="' + e[1] + '" data-e="' + e[2] + '" style="left:' + e[1] + '%;width:' + (e[2] - e[1]) + '%;background:' + l[2] + '">' + esc(e[3]) + '</div>').join('')
     + '</div>').join('');
 const blks = [...document.querySelectorAll('.blk')];
@@ -716,8 +1013,8 @@ function frameAdd(rx, b)
 window.zf = { crc8, frameAdd };
 const frameOf = (type, data) => { const raw = [type, data.length].concat(data); return [0xA5].concat(raw, [crc8(raw, 0x07, 0)]); };
 const RAW = [0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x05, 0xFF, 0xFB, 0x00, 0x02, 0x00, 0x7B, 0xFF, 0x9C, 0x0E, 0x10, 0x04, 0x01, 0xF3, 0x02, 0xBC];
-const ok = [...'OK\n'].map(c => c.charCodeAt(0));
-const fD = frameOf(0x44, [0x80].concat(ok));
+const okb = [...'OK\n'].map(c => c.charCodeAt(0));
+const fD = frameOf(0x44, [0x80].concat(okb));
 const fBad = fD.slice();
 fBad[fBad.length - 1] ^= 0x01;
 const GAP = -1;
@@ -818,11 +1115,11 @@ function packetBuild(raw, m33us)
 window.zf.packetBuild = packetBuild;
 const PK = packetBuild(RAW, 586);
 const PF = [
-    [0, 1, 'SOF', 'A5', '#FFC21A'], [1, 1, 'VER', '01', '#FFC21A'], [2, 1, 'TYPE', '30: TELEM', '#FFC21A'], [3, 1, 'FLAGS', '00: veri paketi', '#FFC21A'],
-    [4, 2, 'SEQ', 'prev_seq + 1 = 500', '#22E4FF'], [6, 2, 'REQ_ID', 'veride 0', '#FFC21A'], [8, 1, 'LEN', '25 = 23 + 2', '#FFC21A'],
-    [9, 6, 'ivme', 'x, y, z; 2 bayt', '#A8D84A'], [15, 6, 'jiroskop', 'x, y, z', '#8FC93A'], [21, 6, 'roll, pitch, yaw', '', '#B8E07A'],
-    [27, 1, 'flags', '0x04: prev_seq geçerli', '#9B88FF'], [28, 2, 'prev_seq', 'önceki mesajın sırası', '#9B88FF'], [30, 2, 'prev_us', 'F746 süresi', '#9B88FF'],
-    [32, 2, 'M33 süresi', 'önceki paketin T5 − T1, µs', '#FF9F6E'], [34, 1, 'CRC-8', 'ilk 34 bayt, poly 0x07', '#FF5C7A']
+    [0, 1, 'SOF', 'A5', '#F6CF6B'], [1, 1, 'VER', '01', '#F6CF6B'], [2, 1, 'TYPE', '30: TELEM', '#F6CF6B'], [3, 1, 'FLAGS', '00: veri paketi', '#F6CF6B'],
+    [4, 2, 'SEQ', 'prev_seq + 1 = 500', '#8FDCE5'], [6, 2, 'REQ_ID', 'veride 0', '#F6CF6B'], [8, 1, 'LEN', '25 = 23 + 2', '#F6CF6B'],
+    [9, 6, 'ivme', 'x, y, z; 2 bayt', '#B9DC7A'], [15, 6, 'jiroskop', 'x, y, z', '#A3D160'], [21, 6, 'roll, pitch, yaw', '', '#CFE7A3'],
+    [27, 1, 'flags', '0x04: prev_seq geçerli', '#C9BEFB'], [28, 2, 'prev_seq', 'önceki mesajın sırası', '#C9BEFB'], [30, 2, 'prev_us', 'F746 süresi', '#C9BEFB'],
+    [32, 2, 'M33 süresi', 'önceki paketin T5 − T1, µs', '#FDB98F'], [34, 1, 'CRC-8', 'ilk 34 bayt, poly 0x07', '#F59AAE']
 ];
 const colAt = i => PF.find(f => i >= f[0] && i < f[0] + f[1])[4];
 $('pkt').innerHTML = PK.map((b, i) => '<span class="pb" style="background:' + colAt(i) + '" title="bayt ' + i + '">' + hex(b) + '</span>').join('');
@@ -838,7 +1135,7 @@ $('pbuild').onclick = () =>
 const T = [['T2 − T1', 'çerçeve hatta', 562.7], ['T3 − T2', 'thread uyanır', 9.3], ['T4 − T3', 'paket kurulur', 8.7], ['T5 − T4', 'Linux\'a verilir', 5.6]];
 const bar = (lab, sub, v, max, col) => '<div><b class="m">' + lab + '</b><br><span style="font-size:13px;color:var(--mu)">' + sub + '</span></div><div class="bar" style="width:' + (v / max * 100) + '%' + (col ? ';background:' + col : '') + '"></div><div class="v">' + String(v).replace('.', ',') + ' µs</div>';
 $('bars').innerHTML = T.map(t => bar(t[0], t[1], t[2], 562.7)).join('');
-$('bars2').innerHTML = bar('DDR', 'program DDR\'de', 126.5, 126.5, 'var(--bad)') + bar('SRAM2', 'program iç bellekte', 3.0, 126.5, 'var(--up)');
+$('bars2').innerHTML = bar('DDR', 'program DDR\'de', 126.5, 126.5, '#F59AAE') + bar('SRAM2', 'program iç bellekte', 3.0, 126.5, '#9BCB4A');
 
 /* ---------- Linux kanalı ---------- */
 const LAD = [
@@ -852,7 +1149,7 @@ const LAD = [
     ['on_message: \'1\'', '◀ mesaj', 'telem_udp açıldı', 'src/rpmsg_link.c', 57, 63],
     ['döngü: k_sem_take, rproc_virtio_notified', '', '', 'src/rpmsg_link.c', 230, 237]
 ];
-$('ladder').innerHTML = '<li class="seen" style="opacity:1;background:none;border:0"><b>M33, link_task</b><span></span><b class="r2">Linux</b></li>'
+$('ladder').innerHTML = '<li class="seen" style="opacity:1;background:none;border:0;cursor:default"><b>M33, link_task</b><span></span><b class="r2">Linux</b></li>'
     + LAD.map((l, i) => '<li id="ld' + i + '" tabindex="0"><span class="m" style="font-size:13px">' + esc(l[0]) + '</span><span class="ar">' + esc(l[1] || '·') + '</span><span class="r2" style="font-size:14px">' + esc(l[2]) + '</span></li>').join('');
 let lTimer = null;
 function lShow(i)
@@ -959,10 +1256,10 @@ const KC = [
 ];
 $('kconf').tBodies[0].innerHTML = KC.map(r => '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td></tr>').join('');
 $('mem').innerHTML = [
-    ['SRAM2, kod', '0x0A060000, 64 KB', '#9B88FF'],
-    ['SRAM2, veri', '0x0A070000, 64 KB', '#B8A9FF'],
-    ['DDR, paylaşılan', '0x81200000, 1 MB', '#22E4FF']
-].map(m => '<div><b>' + m[0] + '</b><span style="background:' + m[2] + ';display:inline-block;justify-self:start">' + m[1] + '</span></div>').join('');
+    ['SRAM2, kod', '0x0A060000, 64 KB', '#C9BEFB'],
+    ['SRAM2, veri', '0x0A070000, 64 KB', '#DDD5FC'],
+    ['DDR, paylaşılan', '0x81200000, 1 MB', '#8FDCE5']
+].map(m => '<div><b>' + m[0] + '</b><span style="background:' + m[2] + '">' + m[1] + '</span></div>').join('');
 
 /* ---------- testler ---------- */
 const TS = [
@@ -978,10 +1275,10 @@ $('tests').tBodies[0].innerHTML = TS.map(r => '<tr><td><code>' + esc(r[0]) + '</
 
 /* ---------- kaynak ---------- */
 const ORDER = ['src/main.c', 'src/app_isr.c', 'src/app.h', 'src/rpmsg_link.c', 'src/rpmsg_link.h', 'src/f746_tx.c', 'src/f746_tx.h', 'src/frame.c', 'src/frame.h', 'src/packet.c', 'src/packet.h', 'src/line_task.c', 'src/ipcc.c', 'src/ipcc.h', 'prj.conf', OV, 'CMakeLists.txt'];
-$('files').innerHTML = ORDER.map(f => '<details data-f="' + esc(f) + '"><summary>' + esc(f.replace('boards/', '')) + ' <span style="color:var(--mu);font-weight:400">' + nLines(f) + ' satır</span></summary><div class="code"></div></details>').join('');
+$('files').innerHTML = ORDER.map(f => '<details data-f="' + esc(f) + '"><summary>' + esc(f.replace('boards/', '')) + '&nbsp;<span style="color:var(--mu);font-weight:400">' + nLines(f) + ' satır</span></summary><div class="codes"></div></details>').join('');
 for (const d of document.querySelectorAll('#files details'))
 {
-    d.addEventListener('toggle', () => { const c = d.querySelector('.code'); if (d.open && !c.innerHTML) { c.innerHTML = codeBox(d.dataset.f); } });
+    d.addEventListener('toggle', () => { const c = d.querySelector('.codes'); if (d.open && !c.innerHTML) { c.innerHTML = codeBox(d.dataset.f); } });
 }
 }
 </script>
